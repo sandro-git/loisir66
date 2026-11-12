@@ -10,6 +10,8 @@ import {
   groupesEffectifs, lignesAdresse, nomLisible, periodesOuverture, photoPrincipale, publicsAffiches, urlItineraire,
 } from '../../lib/contenu';
 import { jsonLdFiche } from '../../lib/seo';
+import { aOffreGroupes, typesEvenement } from '../../lib/devis';
+import { EMAIL_VALIDE } from '../../lib/promo';
 
 const { slug } = Astro.params;
 const a: any = sanityClient ? await sanityClient.fetch(FICHE_QUERY, { slug }).catch(() => null) : null;
@@ -53,6 +55,17 @@ const imagePartage = photos[0] ? photoUrl(photos[0], 1200, 630) : null;
 const donneesStructurees = jsonLdFiche(a, { url: new URL(Astro.url.pathname, Astro.url.origin).href, image: imagePartage });
 const ctaTitre = a.ctaTitre || 'Envie d’y aller ?';
 const ctaTexte = a.ctaTexte || 'Préparez votre visite directement auprès du professionnel.';
+
+// Onglet « Groupes » : affiché seulement si l'offre groupes a un titre ; formulaire de devis seulement avec un e-mail de contact.
+const offre = aOffreGroupes(a.offreGroupes) ? a.offreGroupes : null;
+const emailContact = EMAIL_VALIDE.test(a.email ?? '') ? a.email : null;
+const devis = !!(offre && emailContact);
+const types = typesEvenement(a);
+const chiffres = (offre?.chiffres ?? []).filter((c: any) => c?.valeur).slice(0, 3);
+const infos = (offre?.infos ?? []).filter(Boolean).slice(0, 3);
+const questions = (offre?.questions ?? []).filter((q: any) => q?.question && q?.reponse);
+const telLien = a.telephone ? `tel:${a.telephone.replace(/[^\d+]/g, '')}` : null;
+const champDevis = 'mt-2 w-full rounded-xl border border-trait bg-white px-4 py-3.5 text-encre placeholder:text-gris outline-none focus:border-bleu focus:ring-2 focus:ring-bleu/30';
 ---
 
 <Site image={imagePartage} jsonLd={donneesStructurees} title={`${nom} — Loisirs 66`} description={a.accroche || a.description?.slice(0, 155) || `${nom}, adhérent APLPO dans les Pyrénées-Orientales.`}>
@@ -92,6 +105,18 @@ const ctaTexte = a.ctaTexte || 'Préparez votre visite directement auprès du pr
     </div>
 
     <div class="mx-auto max-w-3xl px-6 sm:px-8">
+      {offre && (
+        <div class="pt-8">
+          <div role="tablist" aria-label="Contenu de la fiche" class="grid grid-cols-2 gap-1.5 rounded-2xl bg-sable p-1.5" data-onglets>
+            <button type="button" role="tab" id="onglet-activite" aria-controls="panneau-activite" aria-selected="true"
+              class="rounded-xl px-4 py-3.5 font-semibold text-bleu-fonce transition-colors aria-selected:bg-corail aria-selected:text-encre">L’activité</button>
+            <button type="button" role="tab" id="onglet-groupes" aria-controls="panneau-groupes" aria-selected="false" tabindex="-1"
+              class="rounded-xl px-4 py-3.5 font-semibold text-bleu-fonce transition-colors aria-selected:bg-corail aria-selected:text-encre">Groupes</button>
+          </div>
+        </div>
+      )}
+
+      <div id="panneau-activite" {...(offre ? { role: 'tabpanel', 'aria-labelledby': 'onglet-activite' } : {})}>
       <!-- Lieu + site -->
       {(ville || itinerant || a.siteWeb) && (
         <div class="border-b border-trait py-8">
@@ -212,6 +237,108 @@ const ctaTexte = a.ctaTexte || 'Préparez votre visite directement auprès du pr
           </a>
         </section>
       )}
+      </div>
+
+      {offre && (
+        <div id="panneau-groupes" role="tabpanel" aria-labelledby="onglet-groupes" hidden>
+          <section class="py-10">
+            {offre.surtitre && <p class="surtitre">{offre.surtitre}</p>}
+            <h2 class="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{offre.titre}</h2>
+            {offre.texte && <p class="mt-6 whitespace-pre-line text-lg leading-loose text-gris">{offre.texte}</p>}
+
+            {chiffres.length > 0 && (
+              <ul class={`mt-8 grid gap-3 ${chiffres.length === 3 ? 'grid-cols-3' : chiffres.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {chiffres.map((c: any) => (
+                  <li class="rounded-2xl bg-bleu/10 px-3 py-4 text-center">
+                    <span class="block font-semibold leading-tight sm:text-xl">{c.valeur}</span>
+                    {c.legende && <span class="mt-1.5 block text-xs leading-snug text-gris sm:text-sm">{c.legende}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {infos.length > 0 && (
+              <ul class="mt-6 space-y-3 text-lg">
+                {infos.map((x: string) => (
+                  <li class="flex items-start gap-3"><Icone nom="coche" class="mt-1 h-5 w-5 shrink-0 text-bleu" /> {x}</li>
+                ))}
+              </ul>
+            )}
+
+            {offre.petitPlus && (
+              <div class="mt-8 rounded-2xl bg-corail/10 p-6">
+                <p class="font-semibold">Le petit plus</p>
+                <p class="mt-2 leading-relaxed">{offre.petitPlus}</p>
+              </div>
+            )}
+
+            {devis && (
+              <a href="#devis" class="mt-8 flex items-center justify-center rounded-xl bg-corail px-5 py-5 text-center font-medium text-encre hover:bg-corail-fonce hover:text-white sm:text-lg">
+                Demander un devis
+              </a>
+            )}
+          </section>
+
+          {questions.length > 0 && (
+            <section class="border-t border-trait py-10">
+              <h2 class="text-2xl font-semibold sm:text-3xl">Questions pratiques</h2>
+              <div class="mt-6 divide-y divide-trait border-y border-trait">
+                {questions.map((q: any, i: number) => (
+                  <details class="group py-5" open={i === 0}>
+                    <summary class="flex cursor-pointer list-none items-start justify-between gap-4 text-lg font-medium text-bleu-fonce [&::-webkit-details-marker]:hidden">
+                      {q.question}
+                      <span aria-hidden="true" class="text-2xl leading-none group-open:hidden">+</span>
+                      <span aria-hidden="true" class="hidden text-2xl leading-none group-open:inline">−</span>
+                    </summary>
+                    <p class="mt-3 whitespace-pre-line leading-relaxed text-gris">{q.reponse}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {(a.telephone || emailContact) && (
+            <section class="border-t border-trait py-10">
+              <h2 class="text-2xl font-semibold sm:text-3xl">Contacter {nom}</h2>
+              <ul class="mt-5 space-y-3 text-lg">
+                {a.telephone && <li><a href={telLien} class="text-bleu-fonce underline underline-offset-4 hover:text-bleu">{a.telephone}</a></li>}
+                {emailContact && <li><a href={`mailto:${emailContact}`} class="break-all text-bleu-fonce underline underline-offset-4 hover:text-bleu">{emailContact}</a></li>}
+              </ul>
+            </section>
+          )}
+
+          {devis && (
+            <section id="devis" class="scroll-mt-24 border-t border-trait py-10">
+              <p class="surtitre">Votre événement</p>
+              <h2 class="mt-3 text-2xl font-semibold sm:text-3xl">Demander un devis</h2>
+              <p class="mt-3 text-lg leading-relaxed text-gris">Décrivez votre projet en quelques mots. Si vous les connaissez, indiquez la date et vos souhaits particuliers.</p>
+              <form id="form-devis" method="POST" action="/api/devis" class="mt-8 space-y-5" novalidate>
+                <input type="hidden" name="slug" value={slug} />
+                <p class="hidden"><label>Ne pas remplir : <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+                <div class="grid grid-cols-2 gap-4">
+                  <label class="block font-medium">Prénom<input name="prenom" type="text" required maxlength="80" autocomplete="given-name" class={champDevis} /></label>
+                  <label class="block font-medium">Nom<input name="nom" type="text" required maxlength="80" autocomplete="family-name" class={champDevis} /></label>
+                </div>
+                <label class="block font-medium">Adresse e-mail<input name="email" type="email" required maxlength="254" autocomplete="email" class={champDevis} /></label>
+                <label class="block font-medium">Téléphone <span class="font-normal text-gris">(facultatif)</span><input name="telephone" type="tel" maxlength="30" autocomplete="tel" class={champDevis} /></label>
+                <label class="block font-medium">Type d’événement
+                  <select name="type" class={champDevis}>
+                    <option value="">Choisir un type d’événement</option>
+                    {types.map((t) => <option value={t}>{t}</option>)}
+                  </select>
+                </label>
+                <label class="block font-medium">Nombre de personnes estimé <span class="font-normal text-gris">(facultatif)</span><input name="personnes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="Ex. 30" class={champDevis} /></label>
+                <label class="block font-medium">Votre message<textarea name="message" rows="5" required maxlength="3000" placeholder="Ex. Nous aimerions organiser une sortie en juin pour notre équipe." class={`${champDevis} resize-y`}></textarea></label>
+                <button type="submit" class="flex w-full items-center justify-center rounded-xl bg-corail px-5 py-5 font-medium text-encre hover:bg-corail-fonce hover:text-white disabled:opacity-60 sm:text-lg">
+                  Envoyer ma demande
+                </button>
+                <p id="devis-message" class="hidden font-medium" role="status"></p>
+                <p class="text-sm text-gris">Vos coordonnées sont transmises uniquement à {nom} (et en copie à l’APLPO) pour répondre à votre demande.</p>
+              </form>
+            </section>
+          )}
+        </div>
+      )}
     </div>
   </article>
 
@@ -267,6 +394,60 @@ const ctaTexte = a.ctaTexte || 'Préparez votre visite directement auprès du pr
       el.classList.remove('hidden');
     }
   } catch {}
+
+  // Onglets « L’activité » / « Groupes » (#groupes ou #devis ouvre directement l'onglet Groupes).
+  const onglets = [...document.querySelectorAll<HTMLButtonElement>('[data-onglets] [role="tab"]')];
+  if (onglets.length) {
+    const choisir = (cible: HTMLButtonElement, focus = false) => {
+      onglets.forEach((o) => {
+        const actif = o === cible;
+        o.setAttribute('aria-selected', String(actif));
+        o.tabIndex = actif ? 0 : -1;
+        document.getElementById(o.getAttribute('aria-controls')!)!.hidden = !actif;
+      });
+      if (focus) cible.focus();
+    };
+    onglets.forEach((o, i) => {
+      o.addEventListener('click', () => {
+        choisir(o);
+        history.replaceState(null, '', o.id === 'onglet-groupes' ? '#groupes' : location.pathname + location.search);
+      });
+      o.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); choisir(onglets[(i + 1) % onglets.length], true); }
+      });
+    });
+    const depuisAncre = () => { if (['#groupes', '#devis'].includes(location.hash)) choisir(onglets[1]); };
+    depuisAncre();
+    if (location.hash === '#devis') document.getElementById('devis')?.scrollIntoView();
+    window.addEventListener('hashchange', depuisAncre);
+  }
+
+  // Demande de devis → /api/devis (e-mail à l'adhérent).
+  const formDevis = document.getElementById('form-devis') as HTMLFormElement | null;
+  const messageDevis = document.getElementById('devis-message');
+  formDevis?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const afficher = (texte: string, ok: boolean) => {
+      if (!messageDevis) return;
+      messageDevis.textContent = texte;
+      messageDevis.classList.remove('hidden');
+      messageDevis.classList.toggle('text-bleu-fonce', ok);
+      messageDevis.classList.toggle('text-corail-fonce', !ok);
+    };
+    if (!formDevis.checkValidity()) { formDevis.reportValidity(); return; }
+    const bouton = formDevis.querySelector('button[type="submit"]') as HTMLButtonElement;
+    bouton.disabled = true;
+    try {
+      const res = await fetch(formDevis.action, { method: 'POST', body: new FormData(formDevis) });
+      const r = await res.json().catch(() => ({}));
+      if (res.ok && r.ok) formDevis.reset();
+      afficher(r.message ?? (res.ok ? 'Merci ! Votre demande a été transmise.' : 'L’envoi a échoué, merci de réessayer.'), res.ok && r.ok);
+    } catch {
+      afficher('L’envoi a échoué, merci de réessayer.', false);
+    } finally {
+      bouton.disabled = false;
+    }
+  });
 
   // Points du carrousel photo.
   const piste = document.querySelector<HTMLElement>('[data-galerie] [data-piste]');

@@ -12,6 +12,7 @@ export const adherentType = defineType({
     { name: 'essentiel', title: 'Essentiel', default: true },
     { name: 'fiche', title: 'Fiche détaillée' },
     { name: 'tags', title: 'Tags' },
+    { name: 'offreGroupes', title: 'Offre groupes' },
     { name: 'lieu', title: 'Lieu' },
     { name: 'admin', title: 'Administration' },
   ],
@@ -195,6 +196,76 @@ export const adherentType = defineType({
       options: { list: SAISONS, layout: 'grid' },
       description: 'Affichées en icônes ; génèrent les suggestions « À faire cet été… ».',
       validation: (Rule) => Rule.min(1).warning('Au moins une saison.'),
+    }),
+
+    // ——— Offre groupes (onglet « Groupes » de la fiche, affiché dès que le titre est rempli)
+    defineField({
+      name: 'telephone',
+      title: 'Téléphone de contact',
+      type: 'string',
+      group: 'offreGroupes',
+      description: 'Affiché dans « Contacter … » sur l’onglet Groupes. Ex : 06 23 20 69 76',
+    }),
+    defineField({
+      name: 'email',
+      title: 'E-mail de contact',
+      type: 'string',
+      group: 'offreGroupes',
+      description: 'Affiché sur l’onglet Groupes et destinataire des demandes de devis (copie cachée à l’APLPO). Sans e-mail, le formulaire de devis n’est pas affiché.',
+      validation: (Rule) => Rule.regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, { name: 'e-mail' }).error('Adresse e-mail invalide.'),
+    }),
+    defineField({
+      name: 'offreGroupes',
+      title: 'Offre groupes',
+      type: 'object',
+      group: 'offreGroupes',
+      description: 'L’onglet « Groupes » apparaît sur la fiche dès que le titre est rempli.',
+      options: { collapsible: false },
+      fields: [
+        defineField({ name: 'surtitre', title: 'Surtitre', type: 'string', description: 'Ex : Sorties d’entreprise', validation: (Rule) => Rule.max(40).warning('40 caractères maximum.') }),
+        defineField({ name: 'titre', title: 'Titre', type: 'string', description: 'Ex : Votre maxi-catamaran privatisé', validation: (Rule) => Rule.max(70).warning('70 caractères maximum.') }),
+        defineField({ name: 'texte', title: 'Présentation', type: 'text', rows: 4, description: 'Ce que vivent les groupes (400 caractères max).', validation: (Rule) => Rule.max(400).warning('400 caractères maximum.') }),
+        defineField({
+          name: 'chiffres',
+          title: 'Chiffres clés (3 max.)',
+          type: 'array',
+          description: 'Ex : « Jusqu’à 96 » / « personnes selon la formule » ; « Dès 1 h » / « jusqu’à la journée » ; « Sur devis » / « navire et équipage ».',
+          of: [defineArrayMember({
+            type: 'object',
+            name: 'chiffre',
+            fields: [
+              defineField({ name: 'valeur', title: 'Valeur', type: 'string', validation: (Rule) => Rule.required().max(20) }),
+              defineField({ name: 'legende', title: 'Légende', type: 'string', validation: (Rule) => Rule.max(40) }),
+            ],
+            preview: { select: { title: 'valeur', subtitle: 'legende' } },
+          })],
+          validation: (Rule) => Rule.max(3).error('3 chiffres maximum.'),
+        }),
+        defineField({
+          name: 'infos',
+          title: 'Infos pratiques (3 lignes max.)',
+          type: 'array',
+          of: [defineArrayMember({ type: 'string' })],
+          description: 'Ex : Départs de Canet-en-Roussillon ou Port-Vendres ; Avril, mai, juin et septembre, sur réservation.',
+          validation: (Rule) => Rule.max(3).error('3 lignes maximum.'),
+        }),
+        defineField({ name: 'petitPlus', title: 'Le petit plus', type: 'text', rows: 2, validation: (Rule) => Rule.max(200).warning('200 caractères maximum.') }),
+        defineField({
+          name: 'questions',
+          title: 'Questions pratiques (6 max.)',
+          type: 'array',
+          of: [defineArrayMember({
+            type: 'object',
+            name: 'question',
+            fields: [
+              defineField({ name: 'question', title: 'Question', type: 'string', validation: (Rule) => Rule.required() }),
+              defineField({ name: 'reponse', title: 'Réponse', type: 'text', rows: 3, validation: (Rule) => Rule.required() }),
+            ],
+            preview: { select: { title: 'question', subtitle: 'reponse' } },
+          })],
+          validation: (Rule) => Rule.max(6).error('6 questions maximum.'),
+        }),
+      ],
     }),
 
     // ——— Lieu

@@ -29,3 +29,33 @@ describe('patchProfil', () => {
     expect(patchProfil(formulaire([['nom', '  ']])).erreurs).toContain('Le nom est obligatoire.');
   });
 });
+
+describe('patchProfil — contact et offre groupes', () => {
+  it('enregistre l’offre groupes avec des clés de tableau', () => {
+    const { set, erreurs } = patchProfil(formulaire([
+      ['nom', 'Navivoile'], ['telephone', '06 23 20 69 76'], ['email', 'contact@navivoile.com'],
+      ['og_titre', 'Votre maxi-catamaran privatisé'], ['og_valeur', 'Jusqu’à 96'], ['og_legende', 'personnes'],
+      ['og_valeur', ''], ['og_legende', ''], ['og_info', 'Départs de Canet'], ['og_info', ''],
+      ['og_question', 'Minimum ?'], ['og_reponse', 'Non.'], ['og_question', ''], ['og_reponse', ''],
+    ]));
+    expect(erreurs).toEqual([]);
+    expect(set).toMatchObject({ telephone: '06 23 20 69 76', email: 'contact@navivoile.com' });
+    expect(set.offreGroupes).toEqual({
+      titre: 'Votre maxi-catamaran privatisé',
+      chiffres: [{ _key: 'chiffre0', _type: 'chiffre', valeur: 'Jusqu’à 96', legende: 'personnes' }],
+      infos: ['Départs de Canet'],
+      questions: [{ _key: 'question0', _type: 'question', question: 'Minimum ?', reponse: 'Non.' }],
+    });
+  });
+  it('retire l’offre si tout est vide', () => {
+    const { set, unset } = patchProfil(formulaire([['nom', 'X'], ['og_valeur', ''], ['og_question', '']]));
+    expect(set.offreGroupes).toBeUndefined();
+    expect(unset).toEqual(expect.arrayContaining(['offreGroupes', 'telephone', 'email']));
+  });
+  it('exige un titre, des réponses et un e-mail valide', () => {
+    const { erreurs } = patchProfil(formulaire([['nom', 'X'], ['email', 'faux'], ['og_question', 'Minimum ?']]));
+    expect(erreurs).toEqual(expect.arrayContaining([
+      'Adresse e-mail de contact invalide.', 'Offre groupes : le titre est obligatoire.', 'Offre groupes : chaque question doit avoir sa réponse.',
+    ]));
+  });
+});

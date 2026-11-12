@@ -33,7 +33,7 @@ export const ACCUEIL_QUERY = `{
 
 export const FICHE_QUERY = `*[_type == "adherent" && slug.current == $slug][0]{
   ${CARTE_FIELDS},
-  surtitre, accroche, galerie, adresse, siteWeb, ctaTitre, ctaTexte,
+  surtitre, accroche, galerie, adresse, siteWeb, ctaTitre, ctaTexte, telephone, email, offreGroupes,
   "brancheId": ${BRANCHE_EFFECTIVE}._ref,
   "territoireIds": ${TERRITOIRES}[]._ref
 }`;

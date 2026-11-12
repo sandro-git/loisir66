@@ -52,7 +52,7 @@ export function offreValable(o: Offre, aujourdhui: string): boolean {
   return (!o.debut || o.debut <= aujourdhui) && (!o.fin || o.fin >= aujourdhui);
 }
 
-const echapper = (s: string) =>
+export const echapper = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const dateFr = (iso?: string | null) => (iso ? iso.split('-').reverse().join('/') : '');
