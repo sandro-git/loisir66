@@ -5,11 +5,12 @@ import { territoireType } from './territoire'
 import { accueilType } from './accueil'
 import { campagneType } from './campagne'
 import { pageType } from './page'
+import { aProposType } from './aPropos'
 
 import type { SchemaPluginOptions } from 'sanity'
 
 export const schema: SchemaPluginOptions = {
-  types: [adherentType, brancheType, universType, territoireType, accueilType, campagneType, pageType],
-  // « accueil » est un document unique ; « campagne » se crée via « Nouvelle campagne » (identifiant privé).
-  templates: (templates) => templates.filter((t) => t.schemaType !== 'accueil' && t.schemaType !== 'campagne'),
+  types: [adherentType, brancheType, universType, territoireType, accueilType, campagneType, pageType, aProposType],
+  // « accueil » et « aPropos » sont des documents uniques ; « campagne » se crée via « Nouvelle campagne » (identifiant privé).
+  templates: (templates) => templates.filter((t) => !['accueil', 'aPropos', 'campagne'].includes(t.schemaType)),
 }

@@ -6,13 +6,15 @@ import { urlRecherche } from '../lib/contenu';
 const data: any = sanityClient
   ? await sanityClient
       .fetch(`{ "c": *[_id == "accueil"][0]{ instagram, facebook, linkedin, email, telephone },
-               "pages": *[_type == "page" && defined(slug.current)].slug.current }`)
+               "pages": *[_type == "page" && defined(slug.current)].slug.current,
+               "aPropos": defined(*[_id == "aPropos"][0]._id) }`)
       .catch(() => null)
   : null;
 const c = data?.c;
 // On n'affiche que les liens vers des pages qui existent dans Sanity (pas de lien mort).
 const pages: string[] = data?.pages ?? [];
-const existe = (slug: string) => pages.includes(slug);
+// « À propos » a sa propre page (document unique « aPropos »).
+const existe = (slug: string) => (slug === 'a-propos' ? !!data?.aPropos : pages.includes(slug));
 const email = c?.email || 'contact.aplpo@gmail.com';
 const telephone = c?.telephone || '06 11 97 86 07';
 const reseaux = [

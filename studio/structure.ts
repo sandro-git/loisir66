@@ -9,12 +9,13 @@ export const structure: StructureResolver = (S) =>
         .title('Page d’accueil & coordonnées')
         .id('accueil')
         .child(S.document().schemaType('accueil').documentId('accueil')),
+      S.listItem().title('À propos').id('aPropos').child(S.document().schemaType('aPropos').documentId('aPropos')),
       S.divider(),
       S.documentTypeListItem('adherent').title('Adhérents'),
       S.documentTypeListItem('univers').title('Univers (accueil)'),
       S.documentTypeListItem('territoire').title('Territoires'),
       S.documentTypeListItem('branche').title('Branches'),
-      S.documentTypeListItem('page').title('Pages (À propos, mentions légales…)'),
+      S.documentTypeListItem('page').title('Pages (mentions légales…)'),
       S.divider(),
       S.listItem()
         .title('Campagnes promo (privé)')
