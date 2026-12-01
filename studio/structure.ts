@@ -10,6 +10,7 @@ export const structure: StructureResolver = (S) =>
         .id('accueil')
         .child(S.document().schemaType('accueil').documentId('accueil')),
       S.listItem().title('À propos').id('aPropos').child(S.document().schemaType('aPropos').documentId('aPropos')),
+      S.listItem().title('Les Mercredis des loisirs').id('mercredis').child(S.document().schemaType('mercredis').documentId('mercredis')),
       S.divider(),
       S.documentTypeListItem('adherent').title('Adhérents'),
       S.documentTypeListItem('univers').title('Univers (accueil)'),

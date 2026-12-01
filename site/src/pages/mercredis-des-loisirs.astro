@@ -1,0 +1,222 @@
+---
+// Page « Les Mercredis des loisirs » (maquette v5 du 26/11/2026). Contenu : document unique « mercredis » dans Sanity,
+// avec des valeurs par défaut (édition « en préparation ») tant qu'il n'est pas publié.
+// Brief : aucune date supposée ; données structurées Event seulement quand l'édition est annoncée avec des dates.
+import '@fontsource/caveat/latin-400.css';
+import '../styles/mercredis.css';
+import Site from '../layouts/Site.astro';
+import Icone from '../components/Icone.astro';
+import CarteActivite from '../components/CarteActivite.astro';
+import { toHTML } from '@portabletext/to-html';
+import { sanityClient, urlForImage } from '../lib/sanity.js';
+import { CARTE_FIELDS, urlRecherche } from '../lib/contenu';
+
+const UNIVERS = ['loisirs-aquatiques', 'sport-aventure', 'animaux-ferme', 'jeux-divertissement', 'decouvertes-patrimoine', 'detente-bien-etre'];
+const PHOTO_DEFAUT = { asset: { _ref: 'image-2a32beac7361cbeed775106f03a844389d5ffb66-850x1063-jpg' }, alt: 'Des enfants partagent un moment joyeux à la piscine' };
+const QUESTIONS_DEFAUT = [
+  { question: 'Quand ont lieu les Mercredis des loisirs ?', reponse: 'Les Mercredis des loisirs ont traditionnellement lieu les deux derniers mercredis du mois de juin. Les dates et modalités exactes seront confirmées sur cette page.' },
+  { question: 'Quelles structures participent ?', reponse: 'Le principe de l’opération est de réunir toutes les structures membres de l’APLPO ouvertes à cette période. Le programme précisera les activités proposées.' },
+  { question: 'Faudra-t-il réserver ou remplir un formulaire ?', reponse: 'Les modalités exactes de participation restent à définir. Les éventuelles démarches à effectuer seront précisées lors de l’annonce du programme.' },
+  { question: 'La réduction est-elle déjà disponible ?', reponse: 'L’opération est en préparation. Les dates et les conditions d’application de la réduction seront publiées avant son lancement.' },
+];
+
+const data: any = sanityClient
+  ? await sanityClient.fetch(`{
+      "m": *[_id == "mercredis"][0]{ ..., "participants": participants[]->{ ${CARTE_FIELDS} } },
+      "univers": *[_type == "univers" && slug.current in $slugs]{ titre, "slug": slug.current, image }
+    }`, { slugs: UNIVERS }).catch(() => null)
+  : null;
+const m: any = data?.m ?? {};
+const annoncee = m.etat === 'annoncee';
+const dates: string[] = annoncee ? (m.dates ?? []).filter(Boolean).sort() : [];
+const titreEtat = m.titreEtat || 'Prochaine édition en préparation';
+const texteEtat = m.texteEtat || 'Le rendez-vous se tient traditionnellement les deux derniers mercredis de juin. Les dates et modalités exactes seront confirmées prochainement.';
+const programme = annoncee && m.programme ? toHTML(m.programme) : '';
+const participants: any[] = annoncee ? (m.participants ?? []).filter(Boolean) : [];
+const questions = (m.questions?.length ? m.questions : QUESTIONS_DEFAUT).filter((q: any) => q?.question && q?.reponse);
+const photo = m.photo?.asset ? m.photo : PHOTO_DEFAUT;
+const photoUrl = (w: number, h: number) => urlForImage(photo)?.width(w).height(h).fit('crop').auto('format').url();
+const univers = UNIVERS.map((s) => (data?.univers ?? []).find((u: any) => u.slug === s)).filter(Boolean);
+// « Me prévenir » : seulement si la liste Brevo est configurée (sinon pas de formulaire qui échouerait).
+const notification = m.notification !== false && !!import.meta.env.BREVO_MERCREDIS_LISTE_ID && !!import.meta.env.BREVO_API_KEY;
+const confirmee = Astro.url.searchParams.get('inscription') === 'confirmee';
+const dateFr = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+
+const url = new URL(Astro.url.pathname, Astro.url.origin).href;
+const jsonLd = dates.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Event',
+      name: 'Les Mercredis des loisirs',
+      description: 'Les loisirs des Pyrénées-Orientales à -50 % chez les membres de l’APLPO.',
+      startDate: dates[0],
+      endDate: dates[dates.length - 1],
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      location: { '@type': 'Place', name: 'Pyrénées-Orientales', address: { '@type': 'PostalAddress', addressRegion: 'Pyrénées-Orientales', addressCountry: 'FR' } },
+      organizer: { '@type': 'Organization', name: 'APLPO – Activités et Loisirs 66', url: Astro.url.origin },
+      image: photoUrl(1200, 630),
+      url,
+    }
+  : undefined;
+---
+
+<Site title="Les Mercredis des loisirs — Loisirs 66" description="Les Mercredis des loisirs : découvrez les loisirs des Pyrénées-Orientales à moitié prix chez les professionnels de l’APLPO." image={photoUrl(1200, 630)} jsonLd={jsonLd}>
+  <div id="mercredis-page">
+    <div class="md-wrap">
+      <nav class="md-crumb" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">Mercredis des loisirs</span></nav>
+      <section class="md-hero" aria-labelledby="md-title">
+        <picture>
+          <source media="(min-width: 640px)" srcset={photoUrl(1600, 700)} />
+          <img src={photoUrl(800, 900)} alt={photo.alt ?? ''} width="800" height="900" fetchpriority="high" />
+        </picture>
+        <div class="md-discount">-50 %<small>sur vos loisirs</small></div>
+        <div class="md-herotext">
+          <p class="md-eyebrow">Les loisirs se partagent</p>
+          <h1 id="md-title">Les Mercredis<br />des loisirs</h1>
+          <p>Vos loisirs à moitié prix.</p>
+        </div>
+      </section>
+
+      <aside class="md-status" aria-label="État de la prochaine édition">
+        <Icone nom="calendrier" />
+        <div>
+          <h2>{titreEtat}</h2>
+          {dates.length > 0 && <p class="!text-encre !font-medium">{dates.map(dateFr).join(' et ')}</p>}
+          <p>{texteEtat}</p>
+        </div>
+      </aside>
+
+      {notification && (
+        <section class="md-notify" aria-labelledby="md-notify-title" id="me-prevenir">
+          <div class="md-notify-copy">
+            <div class="md-mascot"><img src="/mercredis-mascotte.png" alt="" aria-hidden="true" width="500" height="500" loading="lazy" /></div>
+            <div class="md-notify-message">
+              <h2 id="md-notify-title">Être informé du lancement de la prochaine édition</h2>
+              <p class="md-notify-intro">Recevez l’annonce du lancement des Mercredis des loisirs directement par e-mail.</p>
+            </div>
+          </div>
+          <form id="md-notify-form" method="POST" action="/api/mercredis" novalidate>
+            <p class="hidden"><label>Ne pas remplir : <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+            <label for="md-notify-email">Votre adresse e-mail</label>
+            <div class="md-notify-controls">
+              <input id="md-notify-email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.fr" required aria-describedby="md-notify-purpose" />
+              <button type="submit" class="md-button">Me prévenir <span aria-hidden="true">→</span></button>
+            </div>
+            <p id="md-notify-purpose" class="md-notify-note">
+              Votre e-mail sera utilisé pour vous prévenir du lancement de la prochaine édition, et pour rien d’autre. Désinscription en un clic dans chaque message.
+              <a href="/confidentialite" class="underline underline-offset-2">Politique de confidentialité</a>.
+            </p>
+            <p class="md-notify-result" role="status" aria-live="polite">{confirmee ? 'Votre inscription est confirmée. Merci !' : ''}</p>
+          </form>
+        </section>
+      )}
+    </div>
+
+    <section class="md-wrap md-section md-intro">
+      <div>
+        <p class="surtitre">Une invitation à découvrir</p>
+        <h2 class="titre-section">Le début de saison<br />a tout pour plaire.</h2>
+        <p class="md-hand">Des découvertes à partager.</p>
+      </div>
+      <div class="md-copy">
+        <p>Un rendez-vous traditionnellement organisé <strong>les deux derniers mercredis du mois de juin</strong>, pour découvrir les loisirs du département à moitié prix.</p>
+        <p>Vous vivez dans les Pyrénées-Orientales ou vous y séjournez avant le plein été ? Les Mercredis des loisirs invitent les habitants et les visiteurs à découvrir la diversité des loisirs du 66, <strong>à moitié prix</strong>.</p>
+        <p>À l’occasion de cette opération, <strong>toutes les structures membres de l’APLPO ouvertes à cette période proposent leurs prestations à -50 %</strong>.</p>
+        <p>Une belle occasion d’essayer une nouvelle activité, de redécouvrir un lieu près de chez vous et de rencontrer les professionnels passionnés du département.</p>
+        <a class="md-button" href="/recherche">Explorer les activités du 66 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    {programme && (
+      <section class="md-wrap md-section" id="programme">
+        <p class="surtitre">Prochaine édition</p>
+        <h2 class="titre-section">Le programme</h2>
+        <div class="contenu md-copy mt-6" set:html={programme} />
+      </section>
+    )}
+
+    <section class="md-section md-steps">
+      <div class="md-wrap">
+        <p class="surtitre">Préparez vos prochaines sorties</p>
+        <h2 class="titre-section">Comment en profiter ?</h2>
+        <div class="md-stepgrid">
+          <article class="md-step"><span class="md-num" aria-hidden="true">01</span><div><h3>Repérez vos envies</h3><p>Explorez les loisirs du 66 et découvrez les activités qui vous tentent, en famille, entre amis ou en solo.</p></div></article>
+          <article class="md-step"><span class="md-num" aria-hidden="true">02</span><div><h3>Retrouvez le programme</h3><p>Les dates, les structures ouvertes et les modalités de participation seront précisées ici dès leur confirmation.</p></div></article>
+          <article class="md-step"><span class="md-num" aria-hidden="true">03</span><div><h3>Préparez votre sortie</h3><p>Une fois l’édition lancée, consultez les informations du professionnel choisi et suivez les modalités annoncées pour bénéficier de l’offre.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    {participants.length > 0 && (
+      <section class="md-wrap md-section" id="participants">
+        <p class="surtitre">Prochaine édition</p>
+        <h2 class="titre-section">Les structures participantes</h2>
+        <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {participants.map((a) => <li class="flex"><CarteActivite a={a} class="w-full" /></li>)}
+        </ul>
+      </section>
+    )}
+
+    {univers.length > 0 && (
+      <section class="md-wrap md-section">
+        <p class="surtitre">À chacun ses envies</p>
+        <h2 class="titre-section">Explorez les loisirs du 66</h2>
+        <p class="md-sectionlead">Sur l’eau, en pleine nature, à la rencontre des animaux ou à l’abri : trouvez l’inspiration pour vos prochaines sorties.</p>
+        <div class="md-univers">
+          {univers.map((u: any) => (
+            <a class="md-card" href={urlRecherche({ univers: u.slug })}>
+              {u.image?.asset
+                ? <img src={urlForImage(u.image)?.width(600).height(420).fit('crop').auto('format').url()} alt="" width="600" height="420" loading="lazy" />
+                : <span class="block h-[125px] bg-sable sm:h-[180px]"></span>}
+              <h3>{u.titre} <span aria-hidden="true">→</span></h3>
+            </a>
+          ))}
+        </div>
+        {!annoncee && <p class="md-programme-note">Ces univers présentent les activités du réseau. Le programme et les offres seront publiés lorsqu’ils seront définis.</p>}
+      </section>
+    )}
+
+    {questions.length > 0 && (
+      <section class="md-wrap md-section md-faq">
+        <p class="surtitre">Les premières réponses</p>
+        <h2 class="titre-section">À savoir</h2>
+        <div class="md-questions">
+          {questions.map((q: any) => (
+            <details><summary>{q.question} <Icone nom="bas" /></summary><p>{q.reponse}</p></details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <div class="md-wrap">
+      <section class="md-exit">
+        <h2>Vos prochaines découvertes commencent ici.</h2>
+        <p>{annoncee ? 'Retrouvez les professionnels, les activités et les univers des loisirs du 66.' : 'En attendant le lancement, retrouvez les professionnels, les activités et les univers des loisirs du 66.'}</p>
+        <a class="md-button" href="/">Découvrir les loisirs du 66 <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+  </div>
+</Site>
+
+<script>
+  // « Me prévenir » → /api/mercredis (liste Brevo dédiée).
+  const form = document.getElementById('md-notify-form') as HTMLFormElement | null;
+  const resultat = form?.querySelector<HTMLElement>('.md-notify-result');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const afficher = (t: string) => { if (resultat) resultat.textContent = t; };
+    if (!form.checkValidity()) { afficher('Merci de saisir une adresse e-mail valide.'); (form.querySelector('input[type=email]') as HTMLInputElement)?.focus(); return; }
+    const bouton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    bouton.disabled = true;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      const r = await res.json().catch(() => ({}));
+      if (res.ok && r.ok) form.reset();
+      afficher(r.message ?? (res.ok ? 'Merci !' : 'L’inscription a échoué, merci de réessayer.'));
+    } catch {
+      afficher('Connexion impossible, merci de réessayer.');
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+</script>
