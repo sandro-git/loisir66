@@ -22,6 +22,14 @@ export const universType = defineType({
       type: 'array',
       of: [defineArrayMember({ type: 'reference', to: [{ type: 'branche' }] })],
     }),
+    defineField({
+      name: 'motsCles',
+      title: 'Synonymes de recherche',
+      type: 'array',
+      of: [defineArrayMember({ type: 'string' })],
+      options: { layout: 'tags' },
+      description: 'Mots que les visiteurs peuvent taper pour trouver les activités de cet univers (non affichés). Ex : zoo, ferme, animaux.',
+    }),
   ],
   preview: { select: { title: 'titre', media: 'image' } },
 })

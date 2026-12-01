@@ -197,6 +197,16 @@ export const adherentType = defineType({
       description: 'Affichées en icônes ; génèrent les suggestions « À faire cet été… ».',
       validation: (Rule) => Rule.min(1).warning('Au moins une saison.'),
     }),
+    defineField({
+      name: 'motsCles',
+      title: 'Mots-clés de recherche (invisibles)',
+      type: 'array',
+      group: 'tags',
+      of: [defineArrayMember({ type: 'string' })],
+      options: { layout: 'tags' },
+      description: 'Termes que les visiteurs pourraient taper pour trouver cette activité, non affichés sur la fiche (10 max.). Ex : zoo, accrobranche, escape game.',
+      validation: (Rule) => Rule.max(10).warning('10 mots-clés maximum.'),
+    }),
 
     // ——— Offre groupes (onglet « Groupes » de la fiche, affiché dès que le titre est rempli)
     defineField({

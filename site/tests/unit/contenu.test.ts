@@ -192,6 +192,17 @@ describe('synonymes et saisons', () => {
     expect(filtrerActivites(a, { q: 'cohésion d’équipe' }).map((x) => x.nom)).toEqual(['Base']);
     expect(filtrerActivites(a, { q: 'CSE' }).map((x) => x.nom)).toEqual(['Base']);
   });
+  it('« zoo » trouve les parcs animaliers ; mots-clés de la fiche et de l’univers', () => {
+    const a = [
+      { nom: 'Casteil', branche: { titre: 'Parcs animaliers' } },
+      { nom: 'Kart', motsCles: ['course de voitures'] },
+      { nom: 'Kayak', universRecherche: [{ titre: 'Loisirs aquatiques', motsCles: ['canoë'] }] },
+    ];
+    expect(filtrerActivites(a, { q: 'Zoo' }).map((x) => x.nom)).toEqual(['Casteil']);
+    expect(filtrerActivites(a, { q: 'course de voitures' }).map((x) => x.nom)).toEqual(['Kart']);
+    expect(filtrerActivites(a, { q: 'canoe' }).map((x) => x.nom)).toEqual(['Kayak']);
+    expect(filtrerActivites(a, { q: 'aquatiques' }).map((x) => x.nom)).toEqual(['Kayak']);
+  });
   it('propose la saison en cours dans le bandeau', () => {
     expect(saisonCourante(new Date('2026-11-05T12:00:00Z'))).toBe('Automne');
     expect(saisonCourante(new Date('2026-02-01T12:00:00Z'))).toBe('Hiver');

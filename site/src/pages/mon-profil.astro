@@ -33,7 +33,7 @@ if (adherentRow?.sanity_doc_id && sanityClient) {
   fiche = await sanityClient.fetch(
     `*[_type == "adherent" && _id == $id][0]{
       _id, nom, accroche, description, activites, publics, groupes, experiences, cadres, periodes,
-      ville, adresse, siteWeb, image, telephone, email, offreGroupes
+      ville, adresse, siteWeb, image, telephone, email, offreGroupes, motsCles
     }`,
     { id: adherentRow.sanity_doc_id.trim() }
   ).catch(() => null);
@@ -171,6 +171,11 @@ const champ = 'w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-
 
         <div class="bg-white border border-gray-100 shadow-sm rounded-2xl p-6 space-y-6">
           <h2 class="text-xs text-gray-400 uppercase tracking-widest">Tags</h2>
+          <div>
+            <label for="f-motscles" class="block text-sm text-gray-600 mb-2">Mots-clés de recherche <span class="text-gray-400">(invisibles sur la fiche, {LIMITES.motsCles} max., séparés par des virgules)</span></label>
+            <input id="f-motscles" name="motsCles" type="text" value={(fiche?.motsCles ?? []).join(', ')} placeholder="Ex : zoo, ferme pédagogique, nourrissage" class={champ} />
+            <p class="text-xs text-gray-400 mt-2">Les termes qu’un visiteur pourrait taper pour vous trouver.</p>
+          </div>
           {cases.map((c) => (
             <fieldset>
               <legend class="block text-sm text-gray-600 mb-3">{c.titre}</legend>

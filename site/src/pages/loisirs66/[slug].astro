@@ -90,8 +90,7 @@ const champDevis = 'mt-2 w-full rounded-xl border border-trait bg-white px-4 py-
             <Icone nom="gauche" class="h-5 w-5" /> Retour aux résultats
           </a>
           <div class="pointer-events-none absolute inset-x-0 bottom-0 px-8 pb-10 sm:px-12">
-            {categorie && <span class="inline-block rounded-full bg-corail px-5 py-2 text-sm font-medium text-encre">{categorie}</span>}
-            <h1 class="mt-5 max-w-2xl text-4xl font-bold leading-tight text-white sm:text-5xl">{nom}</h1>
+            <h1 class="max-w-2xl text-4xl font-bold leading-tight text-white sm:text-5xl">{nom}</h1>
           </div>
         </div>
       </div>
@@ -236,6 +235,17 @@ const champDevis = 'mt-2 w-full rounded-xl border border-trait bg-white px-4 py-
             Découvrir le site du professionnel <Icone nom="externe" class="h-5 w-5" />
           </a>
         </section>
+      )}
+
+      {offre && (
+        <a href="#groupes" data-vers-groupes class="mb-12 flex items-center justify-between gap-4 rounded-3xl bg-bleu/10 p-6 hover:bg-bleu/15 sm:p-8">
+          <span>
+            <span class="surtitre block">Vous venez à plusieurs ?</span>
+            <span class="mt-2 block text-xl font-semibold">Découvrir l’offre groupes</span>
+            {offre.surtitre && <span class="mt-1 block text-gris">{offre.surtitre}</span>}
+          </span>
+          <Icone nom="droite" class="h-6 w-6 shrink-0 text-bleu" />
+        </a>
       )}
       </div>
 
@@ -417,6 +427,13 @@ const champDevis = 'mt-2 w-full rounded-xl border border-trait bg-white px-4 py-
       });
     });
     const depuisAncre = () => { if (['#groupes', '#devis'].includes(location.hash)) choisir(onglets[1]); };
+    // Accès « Groupes » en bas de la fiche : ouvre l'onglet et remonte jusqu'aux onglets.
+    document.querySelector('[data-vers-groupes]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      choisir(onglets[1]);
+      history.replaceState(null, '', '#groupes');
+      document.querySelector('[data-onglets]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     depuisAncre();
     if (location.hash === '#devis') document.getElementById('devis')?.scrollIntoView();
     window.addEventListener('hashchange', depuisAncre);

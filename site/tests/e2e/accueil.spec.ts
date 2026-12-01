@@ -76,13 +76,15 @@ test.describe('recherche', () => {
   test('un filtre s’active puis se retire, « effacer » réinitialise', async ({ page }) => {
     await page.goto('/recherche');
     const total = await cartes(page).count();
+    await expect(page.locator('a.chip[data-filter="cadre"]').first()).toBeHidden();
+    await page.getByText('Affiner les résultats').click();
     await page.locator('a.chip[data-filter="cadre"][data-value="en intérieur"]').click();
     await expect(page).toHaveURL(/cadre=en\+int%C3%A9rieur/);
     const n = await cartes(page).count();
     expect(n).toBeGreaterThan(0);
     expect(n).toBeLessThan(total);
 
-    await page.locator('a.chip.active[data-filter="cadre"]').click();
+    await page.getByRole('link', { name: 'Retirer le filtre En intérieur' }).click();
     await expect(page).toHaveURL(/\/recherche$/);
     await expect(cartes(page)).toHaveCount(total);
 
@@ -102,6 +104,18 @@ test.describe('recherche', () => {
     await page.waitForLoadState('load');
     await page.locator('#retour-bas').click();
     await expect(page).toHaveURL(/\/recherche\?cadre=en\+int%C3%A9rieur$/);
+  });
+
+  test('une nouvelle recherche efface les filtres précédents', async ({ page }) => {
+    await page.goto('/recherche?cadre=en+plein+air&q=parc');
+    await page.locator('#search-input').fill('karting');
+    await page.locator('#recherche-principale button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/recherche\?q=karting$/);
+  });
+
+  test('« zoo » trouve les parcs animaliers', async ({ page }) => {
+    await page.goto('/recherche?q=zoo');
+    await expect(page.locator('#cards-grid .activity-card[data-nom*="animalier"]').first()).toBeVisible();
   });
 
   test('les anciens liens type=indoor restent valides', async ({ page }) => {

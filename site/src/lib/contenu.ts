@@ -12,7 +12,8 @@ export const ORDRE_ANCIENNETE = `order(coalesce(dateAdhesion, "9999-12-31") asc,
 /** Champs nécessaires pour afficher une carte d'activité et la filtrer. */
 export const CARTE_FIELDS = `
   _id, nom, "slug": slug.current, soustitre, type, publics, groupes, experiences, cadres, saison, periodes,
-  description, activites, ville, image, localisation, itinerant, secteur, dateAdhesion,
+  description, activites, ville, image, localisation, itinerant, secteur, dateAdhesion, motsCles,
+  "universRecherche": *[_type == "univers" && ((select(^.itinerant == true && defined(^.brancheActivite) => ^.brancheActivite._ref, ^.branche._ref) in branches[]._ref) || _id == ^.universSecondaire._ref)]{ titre, motsCles },
   "branche": ${BRANCHE_EFFECTIVE}->{ "slug": slug.current, titre, image },
   "universSecondaire": universSecondaire->slug.current,
   "territoires": ${TERRITOIRES}[]->{ "slug": slug.current, titre }
@@ -279,6 +280,8 @@ export function texteRecherche(a: Record<string, any>): string {
       a.nom, a.soustitre, a.description, a.ville, a.secteur, a.branche?.titre,
       ...(a.activites ?? []), ...publicsAffiches(a.publics), ...groupesEffectifs(a),
       ...experiencesEffectives(a), ...cadresEffectifs(a), ...(a.territoires ?? []).map((t: any) => t?.titre),
+      ...(a.motsCles ?? []),
+      ...(a.universRecherche ?? []).flatMap((u: any) => [u?.titre, ...(u?.motsCles ?? [])]),
     ].filter(Boolean).join(' '),
   );
 }
@@ -300,6 +303,7 @@ export const SYNONYMES: [string[], string[]][] = [
   [['outdoor', 'exterieur', 'plein air'], ['en plein air']],
   [['mer', 'plage', 'bord de mer'], ['cote mer']],
   [['montagne', 'pyrenees'], ['en montagne']],
+  [['zoo', 'zoos', 'parc zoologique', 'animal', 'animaux', 'ferme', 'ferme pedagogique', 'faune'], ['rencontre avec les animaux', 'parc animalier', 'parcs animaliers', 'animalier']],
   [['spa', 'thalasso', 'bain', 'bains', 'detente', 'relaxation'], ['detente', 'thermoludisme', 'bien-etre']],
 ];
 

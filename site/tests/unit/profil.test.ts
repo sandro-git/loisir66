@@ -59,3 +59,14 @@ describe('patchProfil — contact et offre groupes', () => {
     ]));
   });
 });
+
+describe('patchProfil — mots-clés de recherche', () => {
+  it('découpe, nettoie et dédoublonne', () => {
+    const { set } = patchProfil(formulaire([['nom', 'X'], ['motsCles', ' zoo, ferme ;zoo,, faune ']]));
+    expect(set.motsCles).toEqual(['zoo', 'ferme', 'faune']);
+  });
+  it('limite à 10', () => {
+    const { erreurs } = patchProfil(formulaire([['nom', 'X'], ['motsCles', Array.from({ length: 11 }, (_, i) => `m${i}`).join(',')]]));
+    expect(erreurs).toContain('10 mots-clés de recherche maximum.');
+  });
+});

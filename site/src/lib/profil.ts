@@ -4,7 +4,7 @@ import { CADRES, EXPERIENCES, GROUPES, PUBLICS, SAISONS } from './contenu';
 import { LIMITES_GROUPES as LG } from './devis';
 import { EMAIL_VALIDE } from './promo';
 
-export const LIMITES = { accroche: 70, description: 600, activites: 4 };
+export const LIMITES = { accroche: 70, description: 600, activites: 4, motsCles: 10 };
 
 type Lecteur = { get(k: string): FormDataEntryValue | null; getAll(k: string): FormDataEntryValue[] };
 
@@ -44,6 +44,12 @@ export function patchProfil(f: Lecteur): { set: Record<string, unknown>; unset: 
   set.experiences = parmi(f, 'experiences', EXPERIENCES);
   set.cadres = parmi(f, 'cadres', CADRES);
   set.periodes = parmi(f, 'periodes', SAISONS);
+
+  // Mots-clés de recherche invisibles : saisis séparés par des virgules.
+  const motsCles = [...new Set(texte(f, 'motsCles').split(/[,;\n]/).map((m) => m.trim()).filter(Boolean))];
+  if (motsCles.length > LIMITES.motsCles) erreurs.push(`${LIMITES.motsCles} mots-clés de recherche maximum.`);
+  if (motsCles.some((m) => m.length > 40)) erreurs.push('Un mot-clé de recherche dépasse 40 caractères.');
+  set.motsCles = motsCles;
 
   // Contact (onglet Groupes ; l'e-mail reçoit les demandes de devis)
   const telephone = texte(f, 'telephone');
