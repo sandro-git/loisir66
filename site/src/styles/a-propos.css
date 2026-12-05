@@ -1,0 +1,79 @@
+/* Page « À propos » : styles de la maquette validée du 26/11/2026 (styles-page.css fourni par l’APLPO). */
+
+#about-page{--ap-corail:var(--color-corail);--ap-blue:var(--color-bleu);--ap-ink:var(--color-encre)}
+#about-page .ap-wrap{max-width:72rem;margin-inline:auto;padding-inline:24px}
+#about-page .ap-intro{padding-top:24px;padding-bottom:56px}
+#about-page .ap-breadcrumb{font-size:12px;color:var(--color-gris);display:flex;gap:10px;margin-bottom:30px;align-items:center}
+#about-page .ap-breadcrumb a:hover{color:var(--color-bleu-fonce)}
+#about-page .ap-introgrid{display:grid;gap:30px}
+#about-page h1{font-weight:600;letter-spacing:-.035em;line-height:1.12;font-size:36px;margin-top:12px;margin-bottom:25px;max-width:570px}
+#about-page .ap-text{font-size:14px;line-height:1.85;color:var(--color-gris)}
+#about-page .ap-text p+p{margin-top:18px}
+#about-page .ap-text strong{color:var(--color-encre);font-weight:500}
+#about-page .ap-photo{position:relative}
+#about-page .ap-photo img{width:100%;height:255px;object-fit:cover;object-position:50% 42%;border-radius:28px;display:block}
+#about-page .ap-hand{font-family:Caveat,cursive;font-size:33px;line-height:1.1;color:var(--color-bleu-fonce);margin-top:14px;text-align:right;padding-right:10px}
+#about-page .ap-section{padding-block:48px}
+#about-page .ap-objectives{background:var(--color-sable)}
+#about-page .ap-section .titre-section{margin-top:10px}
+#about-page .ap-goals{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0}
+#about-page .ap-goals li{display:flex;align-items:flex-start;gap:16px;padding:18px 0;border-bottom:1px solid var(--color-trait);font-size:14px;line-height:1.75}
+#about-page .ap-goals li:last-child{border:0;padding-bottom:0}
+#about-page .ap-goal-icon{color:var(--color-bleu);flex-shrink:0;display:grid;place-items:center;width:24px;padding-top:2px}
+#about-page .ap-goal-icon svg{height:23px;width:23px;stroke-width:1.6}
+#about-page .ap-team-intro{font-size:14px;line-height:1.8;color:var(--color-gris);margin-top:15px;max-width:620px}
+#about-page .ap-president{max-width:190px;margin:32px auto 29px;text-align:center}
+#about-page .ap-person{min-width:0;text-align:center}
+#about-page .ap-portrait{width:100%;aspect-ratio:1;object-fit:contain;border-radius:22px;display:block;background:var(--color-sable)}
+#about-page .ap-president .ap-portrait{width:160px;margin:auto}
+#about-page .ap-role{font-size:11px;font-weight:500;color:var(--color-bleu-fonce);margin-top:13px;line-height:1.5}
+#about-page .ap-name{font-size:14px;font-weight:600;line-height:1.45;margin-top:5px}
+#about-page .ap-business{font-size:11px;line-height:1.6;color:var(--color-gris);margin-top:5px}
+#about-page .ap-area{display:block;color:var(--color-encre);font-weight:500;font-size:11px;margin-bottom:3px}
+#about-page .ap-vice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 20px}
+#about-page .ap-others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:30px}
+#about-page .ap-divider{border:0;border-top:1px solid var(--color-trait);margin-top:32px;margin-bottom:27px}
+#about-page .ap-roleheading{font-size:11px;color:var(--color-bleu-fonce);font-weight:600;letter-spacing:.13em;text-transform:uppercase;margin:0 0 17px;text-align:center}
+#about-page .ap-vice .ap-role{display:none}
+#about-page .ap-branches{border-top:1px solid var(--color-trait);border-bottom:1px solid var(--color-trait);margin-top:35px}
+#about-page .ap-branches summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:15px;padding-block:22px;font-size:14px;font-weight:500;cursor:pointer}
+#about-page .ap-branches summary::-webkit-details-marker{display:none}
+#about-page .ap-branches summary svg{width:21px;height:21px;color:var(--color-bleu);flex-shrink:0;transition:transform .15s}
+#about-page .ap-branches[open] summary svg{transform:rotate(180deg)}
+#about-page .ap-branchlist{list-style:none;padding:0 0 16px;display:grid;gap:0}
+#about-page .ap-branchlist li{padding:14px 0;border-top:1px solid var(--color-trait);font-size:12px;line-height:1.7}
+#about-page .ap-branchlist b{display:block;font-weight:500;color:var(--color-bleu-fonce);margin-bottom:4px}
+#about-page .ap-representative{margin-top:7px;font-size:12px;line-height:1.85}
+#about-page .ap-rep-name{font-weight:400}
+#about-page .ap-rep-structure{color:var(--color-gris)}
+#about-page .ap-rep-dash{color:var(--color-gris)}
+#about-page .ap-structure-link{color:inherit;border-bottom:1px solid var(--color-bleu);text-decoration:none;text-underline-offset:3px}
+#about-page .ap-structure-link:hover{color:var(--color-bleu-fonce)}
+#about-page .ap-link-arrow{color:var(--color-bleu);white-space:nowrap}
+#about-page .ap-exit{border-top:1px solid var(--color-trait);padding-block:30px 48px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
+#about-page .ap-exit h2{font-size:25px;font-weight:600;letter-spacing:-.025em;line-height:1.35}
+#about-page .ap-exit p{font-size:14px;color:var(--color-gris);line-height:1.8;margin-top:10px;max-width:540px}
+@media(min-width:960px){#about-page .ap-exit{flex-direction:row;justify-content:space-between;text-align:left;gap:40px}#about-page .ap-exit .ap-primary{flex-shrink:0}}
+#about-page .ap-actions{padding-top:0}
+#about-page .ap-actiongrid{display:grid;gap:25px;margin-top:28px}
+#about-page .ap-action{border:1px solid var(--color-trait);border-radius:28px;overflow:hidden;background:#fff}
+#about-page .ap-actionimg{height:210px;position:relative;overflow:hidden}
+#about-page .ap-actionimg img{width:100%;height:100%;object-fit:cover;display:block}
+#about-page .ap-action:first-child .ap-actionimg img{object-position:50% 83%}
+#about-page .ap-actionbody{padding:24px}
+#about-page .ap-action h3{font-size:23px;line-height:1.3;font-weight:600;letter-spacing:-.025em;margin-bottom:15px}
+#about-page .ap-action p{font-size:14px;line-height:1.8;color:var(--color-gris)}
+#about-page .ap-action strong{color:var(--color-encre);font-weight:600}
+#about-page .ap-primary{display:inline-flex;align-items:center;justify-content:center;gap:18px;border-radius:12px;background:var(--color-corail);color:var(--color-encre);padding:14px 23px;font-size:14px;font-weight:500;line-height:1.5;text-align:center}
+#about-page .ap-primary:hover{background:var(--color-corail-fonce);color:white}
+#about-page .ap-action .ap-primary{margin-top:21px}
+#about-page .ap-links{display:flex;flex-wrap:wrap;gap:15px 23px;margin-top:22px}
+#about-page .ap-links .lien-souligne{font-size:13px;gap:10px}
+#about-page .ap-join{background:var(--color-sable);padding:35px 25px 37px;border-radius:28px;text-align:center;margin-bottom:56px}
+#about-page .ap-join h2{font-size:29px;line-height:1.3;letter-spacing:-.03em;font-weight:600;max-width:740px;margin:10px auto 18px}
+#about-page .ap-join p{font-size:14px;line-height:1.85;max-width:700px;margin:auto;color:var(--color-gris)}
+#about-page .ap-join .ap-primary{margin-top:25px}
+#about-page .ap-join .ap-hand{text-align:center;margin:0 0 12px;padding:0;color:var(--color-corail-fonce)}
+@media(min-width:640px){#about-page .ap-wrap{padding-inline:32px}#about-page .ap-intro{padding-top:30px;padding-bottom:72px}#about-page h1{font-size:49px}#about-page .ap-section{padding-block:64px}#about-page .ap-goals{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 35px}#about-page .ap-photo img{height:330px}#about-page .ap-actionbody{padding:30px}#about-page .ap-others{max-width:440px;margin-inline:auto;gap:40px}#about-page .ap-president{max-width:210px}#about-page .ap-president .ap-portrait{width:180px}#about-page .ap-person .ap-name{font-size:16px}#about-page .ap-business{font-size:12px}#about-page .ap-branches{margin-top:45px}#about-page .ap-branches summary{font-size:17px}#about-page .ap-branchlist{grid-template-columns:1fr 1fr;gap:0 30px}#about-page .ap-join{padding:45px;margin-bottom:72px}#about-page .ap-join h2{font-size:36px}#about-page .ap-actions{padding-top:0}}
+@media(min-width:960px){#about-page .ap-introgrid{grid-template-columns:1.12fr 1fr;gap:64px;align-items:center}#about-page .ap-photo img{height:505px}#about-page h1{font-size:52px}#about-page .ap-text{font-size:15px}#about-page .ap-vice{grid-template-columns:repeat(4,minmax(0,1fr));gap:35px;max-width:920px;margin-inline:auto}#about-page .ap-roleheading{margin-bottom:22px}#about-page .ap-goals{grid-template-columns:1fr 1fr;gap:0 50px}#about-page .ap-actiongrid{grid-template-columns:1fr 1fr;gap:28px}#about-page .ap-actionbody{padding:30px 32px 32px}#about-page .ap-actionimg{height:260px}#about-page .ap-actions{padding-top:0}#about-page .ap-join{padding:50px 60px}}
+@media(prefers-reduced-motion:reduce){#about-page *{transition:none!important}}

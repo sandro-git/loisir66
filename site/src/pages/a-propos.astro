@@ -1,0 +1,199 @@
+---
+// Page « À propos » (maquette validée du 26/11/2026). Contenu : document unique « aPropos » dans Sanity.
+// Les structures sont des références vers les fiches : le lien suit la fiche si son adresse change.
+import '@fontsource/caveat/latin-400.css';
+import '../styles/a-propos.css';
+import Site from '../layouts/Site.astro';
+import Icone from '../components/Icone.astro';
+import { toHTML } from '@portabletext/to-html';
+import { sanityClient, urlForImage } from '../lib/sanity.js';
+import { nomLisible } from '../lib/contenu';
+
+const A_PROPOS_QUERY = `*[_id == "aPropos"][0]{
+  ...,
+  "bureau": bureau[]{ nom, fonction, territoire, portrait, structure, "slug": fiche->slug.current, "nomFiche": fiche->nom },
+  "representants": representants[]{ branche, "membres": membres[]{ nom, structure, "slug": fiche->slug.current, "nomFiche": fiche->nom } }
+}`;
+
+const p: any = sanityClient ? await sanityClient.fetch(A_PROPOS_QUERY).catch(() => null) : null;
+if (!p) return new Response('Page introuvable', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+
+const presentation = p.presentation ? toHTML(p.presentation) : '';
+const img = (i: any, w: number) => (i?.asset ? urlForImage(i)?.width(w).auto('format').url() : null);
+const portrait = (i: any) => (i?.asset ? urlForImage(i)?.width(400).height(400).fit('max').auto('format').url() : null);
+const structureDe = (m: any) => m.structure || nomLisible(m.nomFiche ?? '');
+
+const bureau: any[] = p.bureau ?? [];
+const estPresidence = (m: any) => /^présid/i.test(m.fonction ?? '');
+const estVice = (m: any) => /^vice/i.test(m.fonction ?? '');
+const presidence = bureau.filter(estPresidence);
+const vices = bureau.filter(estVice);
+const autres = bureau.filter((m) => !estPresidence(m) && !estVice(m));
+const libelleVices = vices.length > 1 ? (vices.every((v) => /présidente$/i.test(v.fonction)) ? 'Les vice-présidentes' : 'Les vice-présidents') : vices[0]?.fonction;
+
+const icones = ['ete', 'calendrier', 'bulles', 'poignee', 'diplome'];
+const brochures = [
+  { label: 'Brochure MICE', url: p.brochureMice },
+  { label: 'Brochure Jeunesse', url: p.brochureJeunesse },
+].filter((b) => b.url);
+---
+
+<Site title="À propos — Loisirs 66" description="L’APLPO rassemble les professionnels des loisirs des Pyrénées-Orientales : objectifs, bureau, conseil d’administration et actions.">
+  <div id="about-page">
+    <section class="ap-intro ap-wrap">
+      <nav class="ap-breadcrumb" aria-label="Fil d’Ariane">
+        <a href="/">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">À propos</span>
+      </nav>
+      <div class="ap-introgrid">
+        <div>
+          <p class="surtitre">L’association APLPO</p>
+          <h1>Faire rayonner<br />les loisirs du 66</h1>
+          {presentation && <div class="ap-text" set:html={presentation} />}
+        </div>
+        {p.photo?.asset && (
+          <figure class="ap-photo">
+            <img src={img(p.photo, 1100)} alt={p.photo.alt ?? ''} width="1100" height="1000" fetchpriority="high" />
+            {p.legendePhoto && <figcaption class="ap-hand">{p.legendePhoto}</figcaption>}
+          </figure>
+        )}
+      </div>
+    </section>
+
+    {p.objectifs?.length > 0 && (
+      <section class="ap-section ap-objectives">
+        <div class="ap-wrap">
+          <p class="surtitre">Notre cap commun</p>
+          <h2 class="titre-section">Nos objectifs</h2>
+          <ul class="ap-goals">
+            {p.objectifs.map((o: string, i: number) => (
+              <li><span class="ap-goal-icon"><Icone nom={icones[i % icones.length]} /></span><span>{o}</span></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    {bureau.length > 0 && (
+      <section class="ap-section ap-wrap" id="bureau">
+        <p class="surtitre">Les visages du collectif</p>
+        <h2 class="titre-section">Des professionnels engagés</h2>
+        {p.introBureau && <p class="ap-team-intro">{p.introBureau}</p>}
+
+        {presidence.map((m) => (
+          <article class="ap-president">
+            {portrait(m.portrait) && <img class="ap-portrait" src={portrait(m.portrait)} alt={m.nom} width="400" height="400" loading="lazy" />}
+            <p class="ap-role">{m.fonction}</p>
+            <h3 class="ap-name">{m.nom}</h3>
+            {m.slug && <p class="ap-business"><a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a></p>}
+          </article>
+        ))}
+
+        {vices.length > 0 && (
+          <>
+            <p class="ap-roleheading">{libelleVices}</p>
+            <div class="ap-vice">
+              {vices.map((m) => (
+                <article class="ap-person">
+                  {portrait(m.portrait) && <img class="ap-portrait" src={portrait(m.portrait)} alt={m.nom} width="400" height="400" loading="lazy" />}
+                  <p class="ap-role">{m.fonction}</p>
+                  <h3 class="ap-name">{m.nom}</h3>
+                  <p class="ap-business">
+                    {m.territoire && <span class="ap-area">{m.territoire}</span>}
+                    {m.slug && <a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a>}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+
+        {autres.length > 0 && (
+          <>
+            <hr class="ap-divider" />
+            <div class="ap-others">
+              {autres.map((m) => (
+                <article class="ap-person">
+                  {portrait(m.portrait) && <img class="ap-portrait" src={portrait(m.portrait)} alt={m.nom} width="400" height="400" loading="lazy" />}
+                  <p class="ap-role">{m.fonction}</p>
+                  <h3 class="ap-name">{m.nom}</h3>
+                  {m.slug && <p class="ap-business"><a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a></p>}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+
+        {p.representants?.length > 0 && (
+          <details class="ap-branches">
+            <summary>Les représentants de nos branches <Icone nom="bas" /></summary>
+            <ul class="ap-branchlist">
+              {p.representants.map((b: any) => (
+                <li>
+                  <b>{b.branche}</b>
+                  {(b.membres ?? []).map((m: any) => (
+                    <div class="ap-representative">
+                      <span class="ap-rep-name">{m.nom}</span><span class="ap-rep-dash" aria-hidden="true"> — </span>
+                      <span class="ap-rep-structure">
+                        {m.slug
+                          ? <a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a>
+                          : structureDe(m)}
+                      </span>
+                    </div>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
+    )}
+
+    <section class="ap-section ap-actions ap-wrap" id="nos-actions">
+      <p class="surtitre">Ensemble, nous agissons</p>
+      <h2 class="titre-section">Nos actions</h2>
+      <div class="ap-actiongrid">
+        <article class="ap-action">
+          {img(p.imageMercredis, 900) && <div class="ap-actionimg"><img src={img(p.imageMercredis, 900)} alt="" loading="lazy" /></div>}
+          <div class="ap-actionbody">
+            <h3>Les Mercredis<br />des loisirs</h3>
+            <p>Découvrez les loisirs du département à <strong>-50 %</strong> les deux derniers mercredis du mois de juin.</p>
+            <a class="ap-primary" href="/mercredis-des-loisirs">En savoir plus <Icone nom="droite" class="h-4 w-4" /></a>
+          </div>
+        </article>
+        <article class="ap-action">
+          {img(p.imageGroupes, 900) && <div class="ap-actionimg"><img src={img(p.imageGroupes, 900)} alt="" loading="lazy" /></div>}
+          <div class="ap-actionbody">
+            <h3>Les loisirs au service<br />des groupes</h3>
+            <p>Deux brochures dédiées aux entreprises et aux groupes jeunesse, pour faciliter l’organisation de séminaires, journées de cohésion, sorties scolaires et séjours collectifs.</p>
+            {brochures.length > 0 && (
+              <div class="ap-links">
+                {brochures.map((b) => (
+                  <a class="lien-souligne" href={b.url} target="_blank" rel="noopener noreferrer">{b.label} <Icone nom="diagonale" class="h-4 w-4" /><span class="sr-only"> (nouvel onglet)</span></a>
+                ))}
+              </div>
+            )}
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="ap-wrap">
+      <section class="ap-join scroll-mt-24" id="nous-rejoindre">
+        <p class="ap-hand">Avançons ensemble !</p>
+        <h2>Vous aussi, participez au rayonnement des loisirs du 66</h2>
+        <p>Vous êtes professionnel des loisirs dans les Pyrénées-Orientales ? Rejoignez un réseau de professionnels engagés et participez à une dynamique collective au service de notre territoire.</p>
+        {p.adhesionUrl && (
+          <a class="ap-primary" href={p.adhesionUrl} target="_blank" rel="noopener noreferrer">Nous rejoindre <Icone nom="diagonale" class="h-4 w-4" /><span class="sr-only"> (HelloAsso, nouvel onglet)</span></a>
+        )}
+      </section>
+
+      <section class="ap-exit">
+        <div>
+          <h2>Place à la découverte !</h2>
+          <p>Retrouvez nos activités et nos univers pour préparer votre prochaine sortie dans le 66.</p>
+        </div>
+        <a class="ap-primary" href="/">Explorer les loisirs du 66 <Icone nom="droite" class="h-4 w-4" /></a>
+      </section>
+    </div>
+  </div>
+</Site>
