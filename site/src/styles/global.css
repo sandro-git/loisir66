@@ -42,4 +42,15 @@
   }
 
   .lien-souligne { @apply inline-flex items-center gap-3 border-b-2 border-bleu pb-1.5 font-medium text-encre hover:text-bleu-fonce; }
+
+  /* Texte riche saisi dans Sanity (pages légales, programme des Mercredis…) */
+  .contenu { @apply text-base leading-relaxed text-gris; }
+  .contenu > * + * { @apply mt-4; }
+  .contenu h2 { @apply mt-10 text-xl font-semibold text-encre sm:text-2xl; }
+  .contenu h3 { @apply mt-8 text-lg font-semibold text-encre; }
+  .contenu strong { @apply font-semibold text-encre; }
+  .contenu a { @apply text-bleu-fonce underline underline-offset-2 hover:text-bleu; }
+  .contenu ul { @apply list-disc space-y-2 pl-6; }
+  .contenu ol { @apply list-decimal space-y-2 pl-6; }
+  .contenu li::marker { @apply text-bleu; }
 }
