@@ -74,9 +74,10 @@ const heroSousTitre = accueil.heroSousTitre || 'directement auprès des professi
 
   <!-- Raccourcis -->
   <nav class="mx-auto mt-8 max-w-6xl sm:px-8" aria-label="Raccourcis">
-    <ul class="defilant scroll-px-6 bg-corail px-6 py-5 sm:rounded-2xl sm:px-8 lg:justify-center">
+    {/* Mobile : une rangée qui défile (fondu à droite pour signaler la suite) ; dès 640 px : toutes les pastilles visibles, sur plusieurs lignes. */}
+    <ul class="defilant raccourcis scroll-px-6 bg-corail px-6 py-5 sm:flex-wrap sm:justify-center sm:gap-3 sm:overflow-visible sm:rounded-2xl sm:px-8 sm:py-6">
       {tagsAccueil().map((r) => (
-        <li><a href={urlRecherche(r.params)} class="block whitespace-nowrap rounded-full border border-encre/30 px-5 py-3 text-[15px] font-medium text-encre transition-colors hover:bg-white/30">{r.label}</a></li>
+        <li><a href={urlRecherche(r.params)} class="block whitespace-nowrap rounded-full bg-white px-5 py-2.5 text-[15px] font-medium text-encre shadow-sm transition-colors hover:bg-encre hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{r.label}</a></li>
       ))}
     </ul>
   </nav>
