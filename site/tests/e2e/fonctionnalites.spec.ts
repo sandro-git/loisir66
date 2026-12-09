@@ -249,3 +249,26 @@ test.describe('pied de page et pages légales', () => {
     }
   });
 });
+
+// ——————————————————————————————— Adresses des fiches (slugs)
+
+test.describe('adresses des fiches', () => {
+  test('toutes les fiches ont une adresse propre (minuscules, sans accents ni espaces)', async ({ page }) => {
+    await page.goto('/recherche');
+    const adresses = await page.locator('#cards-grid a[href^="/loisirs66/"]').evaluateAll((as) => as.map((a) => decodeURIComponent(a.getAttribute('href')!.slice('/loisirs66/'.length))));
+    expect(adresses.length).toBeGreaterThan(0);
+    expect(adresses.filter((s) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s))).toEqual([]);
+  });
+
+  test('une ancienne adresse redirige (301) vers la nouvelle', async ({ request }) => {
+    // « Le Jardin Exotique de Ponteilla » : adresse corrigée le 09/12/2026, l'ancienne est conservée dans anciensSlugs.
+    const r = await request.get('/loisirs66/Le%20Jardin%20Exotique%20de%20Ponteilla', { maxRedirects: 0 });
+    expect(r.status()).toBe(301);
+    expect(r.headers()['location']).toMatch(/\/loisirs66\/le-jardin-exotique-de-ponteilla$/);
+  });
+
+  test('une adresse inconnue renvoie toujours vers l’accueil', async ({ request }) => {
+    const r = await request.get('/loisirs66/adresse-inconnue-e2e', { maxRedirects: 0 });
+    expect(r.status()).toBe(302);
+  });
+});

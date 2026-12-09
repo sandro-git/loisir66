@@ -6,7 +6,7 @@ import CarteActivite from '../../components/CarteActivite.astro';
 import { sanityClient, urlForImage } from '../../lib/sanity.js';
 import { getFallbackImg } from '../../lib/activites';
 import {
-  FICHE_QUERY, PROCHES_GEO_QUERY, PROCHES_TERRITOIRE_QUERY, SIMILAIRES_QUERY,
+  FICHE_QUERY, NOUVELLE_ADRESSE_QUERY, PROCHES_GEO_QUERY, PROCHES_TERRITOIRE_QUERY, SIMILAIRES_QUERY,
   groupesEffectifs, lignesAdresse, nomLisible, periodesOuverture, photoPrincipale, publicsAffiches, urlItineraire,
 } from '../../lib/contenu';
 import { jsonLdFiche } from '../../lib/seo';
@@ -15,7 +15,11 @@ import { EMAIL_VALIDE } from '../../lib/promo';
 
 const { slug } = Astro.params;
 const a: any = sanityClient ? await sanityClient.fetch(FICHE_QUERY, { slug }).catch(() => null) : null;
-if (!a) return Astro.redirect('/');
+if (!a) {
+  // Adresse corrigée depuis : redirection permanente vers la nouvelle (liens déjà partagés, QR codes…).
+  const nouvelle = sanityClient ? await sanityClient.fetch(NOUVELLE_ADRESSE_QUERY, { slug }).catch(() => null) : null;
+  return nouvelle ? Astro.redirect(`/loisirs66/${nouvelle}`, 301) : Astro.redirect('/');
+}
 
 const itinerant = !!a.itinerant;
 // Itinérant : la position est un point de référence interne, jamais présenté comme lieu d'accueil.
