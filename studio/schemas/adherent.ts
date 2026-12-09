@@ -1,4 +1,5 @@
 import { defineType, defineField, defineArrayMember } from 'sanity'
+import { SLUG_VALIDE, slugifier } from '../lib/slug'
 import { CADRES, EXPERIENCES, GROUPES, PUBLICS, SAISONS } from './listes'
 
 const estAdmin = (user?: { roles?: { name: string }[] } | null) =>
@@ -28,11 +29,25 @@ export const adherentType = defineType({
     }),
     defineField({
       name: 'slug',
-      title: 'Slug (adresse de la fiche)',
+      title: 'Adresse de la fiche',
       type: 'slug',
       group: 'essentiel',
-      options: { source: 'nom', maxLength: 96 },
-      validation: (Rule) => Rule.required(),
+      description: 'Cliquez sur « Générer » : l’adresse est fabriquée à partir du nom (minuscules, sans accents ni espaces). Ex : le-jardin-exotique-de-ponteilla',
+      options: { source: 'nom', maxLength: 96, slugify: (nom: string) => slugifier(nom) },
+      validation: (Rule) =>
+        Rule.required().custom((slug: any) =>
+          !slug?.current || SLUG_VALIDE.test(slug.current)
+            ? true
+            : `Adresse invalide (espaces, majuscules ou accents) : cliquez sur « Générer ». Proposition : ${slugifier(slug.current)}`,
+        ),
+    }),
+    defineField({
+      name: 'anciensSlugs',
+      title: 'Anciennes adresses (redirigées vers la fiche)',
+      type: 'array',
+      group: 'essentiel',
+      of: [defineArrayMember({ type: 'string' })],
+      description: 'Si vous changez l’adresse ci-dessus, ajoutez ici l’ancienne : les liens déjà partagés redirigeront vers la fiche.',
     }),
     defineField({
       name: 'branche',

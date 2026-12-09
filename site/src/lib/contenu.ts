@@ -32,6 +32,9 @@ export const ACCUEIL_QUERY = `{
   }
 }`;
 
+/** Ancienne adresse d'une fiche (après correction) → nouvelle adresse, pour une redirection 301. */
+export const NOUVELLE_ADRESSE_QUERY = `*[_type == "adherent" && $slug in anciensSlugs][0].slug.current`;
+
 export const FICHE_QUERY = `*[_type == "adherent" && slug.current == $slug][0]{
   ${CARTE_FIELDS},
   surtitre, accroche, galerie, adresse, siteWeb, ctaTitre, ctaTexte, telephone, email, offreGroupes,

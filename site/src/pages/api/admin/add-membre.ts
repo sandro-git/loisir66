@@ -1,18 +1,9 @@
 import type { APIRoute } from 'astro';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { sanityWriter } from '../../../lib/sanity-write.js';
+import { adresseLibre, slugifier } from '../../../lib/slug';
 
 const ADMIN_EMAIL = 'sandro@vr-cafe.fr';
-
-function slugify(str: string): string {
-  return str
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 function randomPassword(): string {
   const digits = Math.floor(1000 + Math.random() * 9000);
@@ -48,9 +39,12 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
   );
 
   // Création fiche Sanity
-  const slug = slugify(nom);
   let sanityDocId: string;
   try {
+    const base = slugifier(nom);
+    // Adresses déjà prises : actuelles et anciennes (redirigées), pour ne jamais en réutiliser une.
+    const fiches: { s?: string; a?: string[] }[] = await sanityWriter.fetch(`*[_type == "adherent"]{ "s": slug.current, "a": anciensSlugs }`);
+    const slug = adresseLibre(base, fiches.flatMap((f) => [f.s ?? '', ...(f.a ?? [])]));
     const doc = await sanityWriter.create({
       _type: 'adherent',
       nom,
