@@ -272,3 +272,27 @@ test.describe('adresses des fiches', () => {
     expect(r.status()).toBe(302);
   });
 });
+
+// ——————————————————————————————— Domaines (en ligne) : actifs dès que les DNS pointent vers Netlify
+
+test.describe('domaines', () => {
+  const surNetlify = async (request: any, url: string) => {
+    const r = await request.get(url, { maxRedirects: 0, failOnStatusCode: false }).catch(() => null);
+    return r && /netlify/i.test(r.headers()['server'] ?? '') ? r : null;
+  };
+
+  test('ancien domaine : le QR code des cartes postales mène à la recherche du nouveau domaine', async ({ request }) => {
+    for (const url of ['https://www.assoprosdesloisirs66.fr/activit%C3%A9s-du-66', 'https://assoprosdesloisirs66.fr/activit%C3%A9s-du-66']) {
+      const r = await surNetlify(request, url);
+      test.skip(!r, 'ancien domaine pas encore branché sur Netlify (DNS chez Wix)');
+      expect(r!.status(), url).toBe(301);
+      expect(r!.headers()['location'], url).toBe('https://activitesetloisirs66.fr/recherche');
+    }
+  });
+
+  test('le nouveau domaine sert le site en HTTPS', async ({ request }) => {
+    const r = await surNetlify(request, 'https://activitesetloisirs66.fr/');
+    test.skip(!r, 'activitesetloisirs66.fr pas encore branché sur Netlify (DNS chez OVH)');
+    expect(r!.status()).toBe(200);
+  });
+});

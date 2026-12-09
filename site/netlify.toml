@@ -6,6 +6,67 @@
   NODE_VERSION = "22"
   BUN_VERSION = "1.3.10"
 
+# ——— Domaines (09/12/2026) : le site officiel est https://activitesetloisirs66.fr (OVH).
+# Ces règles ne s'appliquent qu'une fois les domaines ajoutés dans Netlify (Domain management)
+# et leurs DNS pointés vers Netlify. Les règles précises passent AVANT les règles générales.
+
+# Ancien domaine (site Wix) : QR codes des cartes postales → recherche sur le nouveau domaine.
+[[redirects]]
+  from = "https://assoprosdesloisirs66.fr/activités-du-66"
+  to = "https://activitesetloisirs66.fr/recherche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://assoprosdesloisirs66.fr/activit%C3%A9s-du-66"
+  to = "https://activitesetloisirs66.fr/recherche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://assoprosdesloisirs66.fr/activites-du-66"
+  to = "https://activitesetloisirs66.fr/recherche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.assoprosdesloisirs66.fr/activités-du-66"
+  to = "https://activitesetloisirs66.fr/recherche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.assoprosdesloisirs66.fr/activit%C3%A9s-du-66"
+  to = "https://activitesetloisirs66.fr/recherche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.assoprosdesloisirs66.fr/activites-du-66"
+  to = "https://activitesetloisirs66.fr/recherche"
+  status = 301
+  force = true
+
+# Toute autre page de l'ancien site Wix → accueil du nouveau site (les adresses Wix n'existent plus).
+[[redirects]]
+  from = "https://assoprosdesloisirs66.fr/*"
+  to = "https://activitesetloisirs66.fr/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.assoprosdesloisirs66.fr/*"
+  to = "https://activitesetloisirs66.fr/"
+  status = 301
+  force = true
+
+# Adresse technique Netlify → domaine officiel (même page). Les previews (deploy-preview-N--loisir66) ne sont pas concernées.
+[[redirects]]
+  from = "https://loisir66.netlify.app/*"
+  to = "https://activitesetloisirs66.fr/:splat"
+  status = 301
+  force = true
+
 # Ancien site Wix (assoprosdesloisirs66.fr) : les QR codes des cartes postales déjà distribuées
 # pointent vers /activités-du-66. Effectif dès que le domaine est branché sur Netlify.
 [[redirects]]
