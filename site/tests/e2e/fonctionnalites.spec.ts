@@ -6,7 +6,8 @@ import { expect, test, type Page } from '@playwright/test';
 //   fantassia-parc-de-la-feerie → offre groupes SANS e-mail (pas de formulaire)
 // Aucun test n'envoie de vrai e-mail : les appels aux API restent sur des cas refusés.
 
-const SURNETLIFY = /netlify\.app/.test(process.env.BASE_URL ?? '');
+// Site déployé (preview Netlify ou domaine officiel) : les redirections de netlify.toml y sont actives.
+const SURNETLIFY = !!process.env.BASE_URL;
 
 // ——————————————————————————————— PR #5 — relecture du 07/12
 
