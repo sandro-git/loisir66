@@ -190,6 +190,18 @@ test.describe('À propos', () => {
   });
 });
 
+test('À propos : aucun lien vers une fiche supprimée, une structure sans fiche s’affiche sans lien', async ({ page }) => {
+  await page.goto('/a-propos');
+  const liens = await page.locator('#about-page a[href^="/loisirs66/"]').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')!))]);
+  for (const href of liens) {
+    // Une fiche inconnue redirige vers l'accueil : on refuse la redirection pour la détecter.
+    expect((await page.request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+  }
+  // Ex. un représentant dont la structure n'est plus membre : nom visible, pas de lien.
+  const sansLien = page.locator('.ap-rep-structure:not(:has(a))');
+  for (const texte of await sansLien.allTextContents()) expect(texte.trim().length).toBeGreaterThan(0);
+});
+
 test.describe('Les Mercredis des loisirs', () => {
   test('la page présente l’édition, le mode d’emploi et les questions', async ({ page }) => {
     await page.goto('/mercredis-des-loisirs');

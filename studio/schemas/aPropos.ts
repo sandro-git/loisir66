@@ -3,20 +3,20 @@ import { defineType, defineField, defineArrayMember } from 'sanity'
 // Page « À propos » (document unique, id « aPropos ») — maquette validée du 26/11/2026.
 // Les structures sont des références vers les fiches adhérent : pas de nom ni d'adresse saisis deux fois.
 
-const lienFiche = (titre = 'Fiche de la structure') =>
+const lienFiche = (titre = 'Fiche de la structure (facultatif)') =>
   defineField({
     name: 'fiche',
     title: titre,
     type: 'reference',
     to: [{ type: 'adherent' }],
-    validation: (Rule) => Rule.required(),
+    description: 'Lien vers la fiche sur le site. Sans fiche (structure qui n’est plus membre), le nom ci-dessous s’affiche sans lien.',
   })
 
 const libelleStructure = defineField({
   name: 'structure',
   title: 'Nom affiché de la structure (facultatif)',
   type: 'string',
-  description: 'Par défaut : le nom de la fiche. Ex : Base nautique du Parroudé',
+  description: 'Par défaut : le nom de la fiche. Obligatoire pour afficher une structure sans fiche. Ex : Base nautique du Parroudé',
 })
 
 export const aProposType = defineType({
@@ -103,7 +103,7 @@ export const aProposType = defineType({
                     lienFiche(),
                     libelleStructure,
                   ],
-                  preview: { select: { title: 'nom', subtitle: 'fiche.nom' } },
+                  preview: { select: { title: 'nom', fiche: 'fiche.nom', structure: 'structure' }, prepare: ({ title, fiche, structure }) => ({ title, subtitle: structure || fiche }) },
                 }),
               ],
             }),

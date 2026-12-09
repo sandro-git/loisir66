@@ -1,6 +1,7 @@
 ---
 // Page « À propos » (maquette validée du 26/11/2026). Contenu : document unique « aPropos » dans Sanity.
 // Les structures sont des références vers les fiches : le lien suit la fiche si son adresse change.
+// Sans fiche (structure qui n'est plus membre), le nom saisi s'affiche sans lien.
 import '@fontsource/caveat/latin-400.css';
 import '../styles/a-propos.css';
 import Site from '../layouts/Site.astro';
@@ -84,7 +85,7 @@ const brochures = [
             {portrait(m.portrait) && <img class="ap-portrait" src={portrait(m.portrait)} alt={m.nom} width="400" height="400" loading="lazy" />}
             <p class="ap-role">{m.fonction}</p>
             <h3 class="ap-name">{m.nom}</h3>
-            {m.slug && <p class="ap-business"><a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a></p>}
+            {structureDe(m) && <p class="ap-business">{m.slug ? <a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a> : structureDe(m)}</p>}
           </article>
         ))}
 
@@ -99,7 +100,7 @@ const brochures = [
                   <h3 class="ap-name">{m.nom}</h3>
                   <p class="ap-business">
                     {m.territoire && <span class="ap-area">{m.territoire}</span>}
-                    {m.slug && <a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a>}
+                    {m.slug ? <a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a> : structureDe(m)}
                   </p>
                 </article>
               ))}
@@ -116,7 +117,7 @@ const brochures = [
                   {portrait(m.portrait) && <img class="ap-portrait" src={portrait(m.portrait)} alt={m.nom} width="400" height="400" loading="lazy" />}
                   <p class="ap-role">{m.fonction}</p>
                   <h3 class="ap-name">{m.nom}</h3>
-                  {m.slug && <p class="ap-business"><a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a></p>}
+                  {structureDe(m) && <p class="ap-business">{m.slug ? <a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a> : structureDe(m)}</p>}
                 </article>
               ))}
             </div>
@@ -132,7 +133,7 @@ const brochures = [
                   <b>{b.branche}</b>
                   {(b.membres ?? []).map((m: any) => (
                     <div class="ap-representative">
-                      <span class="ap-rep-name">{m.nom}</span><span class="ap-rep-dash" aria-hidden="true"> — </span>
+                      <span class="ap-rep-name">{m.nom}</span>{structureDe(m) && <span class="ap-rep-dash" aria-hidden="true"> — </span>}
                       <span class="ap-rep-structure">
                         {m.slug
                           ? <a class="ap-structure-link" href={`/loisirs66/${m.slug}`} aria-label={`Découvrir la fiche de ${structureDe(m)}`}>{structureDe(m)}<span aria-hidden="true" class="ap-link-arrow"> →</span></a>
