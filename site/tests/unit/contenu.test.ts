@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   analyserRecherche,
+  zoomActif,
   basculerCritere,
   libelleSaison,
   saisonCourante,
@@ -208,5 +209,21 @@ describe('synonymes et saisons', () => {
     expect(saisonCourante(new Date('2026-02-01T12:00:00Z'))).toBe('Hiver');
     expect(libelleSaison('Été')).toBe('À faire cet été');
     expect(tagsAccueil(new Date('2026-07-01T12:00:00Z'))[1]).toEqual({ label: 'À faire cet été', params: { saison: 'été' } });
+  });
+});
+
+describe('zoomActif', () => {
+  const z = { actif: true, titre: 'Des loisirs à gagner', fin: '2026-12-24T23:00:00Z' }; // 25/12/2026 00:00 à Paris
+  it('visible le 24/12 à 23:59:59 (Paris), absent dès le 25/12 à 00:00', () => {
+    expect(zoomActif(z, new Date('2026-12-24T22:59:59Z'))).toBe(true);
+    expect(zoomActif(z, new Date('2026-12-24T23:00:00Z'))).toBe(false);
+    expect(zoomActif(z, new Date('2027-12-10T10:00:00Z'))).toBe(false);
+  });
+  it('masqué s’il est désactivé, sans titre ou sans date de fin', () => {
+    const avant = new Date('2026-12-10T10:00:00Z');
+    expect(zoomActif({ ...z, actif: false }, avant)).toBe(false);
+    expect(zoomActif({ ...z, titre: ' ' }, avant)).toBe(false);
+    expect(zoomActif({ ...z, fin: undefined }, avant)).toBe(false);
+    expect(zoomActif(null, avant)).toBe(false);
   });
 });

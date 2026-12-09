@@ -2,8 +2,10 @@
 import Site from '../layouts/Site.astro';
 import Icone from '../components/Icone.astro';
 import Carrousel from '../components/Carrousel.astro';
+import BarreFixe from '../components/BarreFixe.astro';
+import ZoomSur from '../components/ZoomSur.astro';
 import { sanityClient, urlForImage } from '../lib/sanity.js';
-import { ACCUEIL_QUERY, classerParMembres, tagsAccueil, urlRecherche } from '../lib/contenu';
+import { ACCUEIL_QUERY, classerParMembres, tagsAccueil, urlRecherche, zoomActif } from '../lib/contenu';
 import { jsonLdAccueil } from '../lib/seo';
 
 const data: any = sanityClient ? await sanityClient.fetch(ACCUEIL_QUERY).catch(() => null) : null;
@@ -23,14 +25,18 @@ const donneesStructurees = jsonLdAccueil(Astro.url.origin, {
   telephone: accueil.telephone,
   reseaux: [accueil.instagram, accueil.facebook, accueil.linkedin].filter(Boolean),
 });
+// « Zoom sur » : affiché seulement s'il est activé et que sa date de fin (heure du serveur) n'est pas passée.
+const zoom = zoomActif(accueil.zoom) ? accueil.zoom : null;
 const heroTitre = accueil.heroTitre || 'Découvrez les loisirs du 66,';
 const heroSousTitre = accueil.heroSousTitre || 'directement auprès des professionnels d’ici.';
 ---
 
 <Site image={slides[0] ? img(slides[0], 1200, 630) : null} jsonLd={donneesStructurees} title="Loisirs 66 — Découvrez les loisirs des Pyrénées-Orientales" description="Activités et loisirs dans les Pyrénées-Orientales, directement auprès des professionnels adhérents de l’APLPO.">
+  <BarreFixe cible="recherche-accueil-form" />
+
   <!-- Bandeau principal -->
   <section class="mx-auto max-w-6xl px-6 sm:px-8" aria-label="À la une">
-    <div class="relative overflow-hidden rounded-t-[2rem] border-b-[12px] border-corail bg-bleu-fonce" data-hero>
+    <div class="relative touch-pan-y overflow-hidden rounded-t-[2rem] border-b-[12px] border-corail bg-bleu-fonce" data-hero>
       <div class="relative aspect-[4/5] sm:aspect-[16/10] lg:aspect-[21/9]">
         {slides.map((s: any, i: number) => (
           <picture>
@@ -57,7 +63,7 @@ const heroSousTitre = accueil.heroSousTitre || 'directement auprès des professi
     </div>
 
     <!-- Recherche -->
-    <form action="/recherche" method="get" class="relative z-10 mx-auto mt-8 flex max-w-3xl items-center gap-1.5 rounded-2xl border border-trait bg-white p-2 pl-3.5 shadow-sm sm:gap-3 sm:p-2.5 sm:pl-5" role="search">
+    <form id="recherche-accueil-form" action="/recherche" method="get" class="relative z-10 mx-auto mt-8 flex max-w-3xl items-center gap-1.5 rounded-2xl border border-trait bg-white p-2 pl-3.5 shadow-sm sm:gap-3 sm:p-2.5 sm:pl-5" role="search">
       <Icone nom="loupe" class="h-5 w-5 shrink-0 text-bleu sm:h-6 sm:w-6" />
       <label for="recherche-accueil" class="sr-only">Quelle activité vous tente ?</label>
       <input id="recherche-accueil" name="q" type="search" placeholder="Quelle activité vous tente ?" autocomplete="off"
@@ -131,6 +137,9 @@ const heroSousTitre = accueil.heroSousTitre || 'directement auprès des professi
     </section>
   )}
 
+  <!-- Zoom sur (piloté depuis le Studio, retiré automatiquement à sa date de fin) -->
+  {zoom && <ZoomSur zoom={zoom} instagram={accueil.instagram} />}
+
   <!-- Instagram -->
   {instagramPhotos.length > 0 && (
     <Carrousel id="instagram" surtitre="Les loisirs se partagent" titre="Vos loisirs sur Instagram">
@@ -175,6 +184,21 @@ const heroSousTitre = accueil.heroSousTitre || 'directement auprès des professi
     minuteur = window.setInterval(() => montrer(courant + 1), 6000);
   }
   points.forEach((p) => p.addEventListener('click', () => { montrer(Number(p.dataset.index)); demarrer(); }));
+
+  // Balayage horizontal (mobile) : glisser le doigt sur la photo change de photo, sans viser les points.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero && slides.length > 1) {
+    let x0: number | null = null, y0 = 0;
+    hero.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    hero.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      montrer(courant + (dx < 0 ? 1 : -1));
+      demarrer();
+    }, { passive: true });
+  }
   demarrer();
 
   // « Autour de moi » : on mémorise la position puis on ouvre la recherche triée par distance.

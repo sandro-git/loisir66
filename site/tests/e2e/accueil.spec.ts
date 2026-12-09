@@ -18,9 +18,9 @@ test.describe('accueil', () => {
   });
 
   test('la recherche mène à /recherche avec le mot-clé', async ({ page }) => {
-    await page.getByRole('search').getByPlaceholder('Quelle activité vous tente ?').fill('karting');
+    await page.getByRole('search').getByPlaceholder('Quelle activité vous tente ?').fill('kayak');
     await page.getByRole('button', { name: 'Rechercher' }).click();
-    await expect(page).toHaveURL(/\/recherche\?q=karting$/);
+    await expect(page).toHaveURL(/\/recherche\?q=kayak$/);
     await expect(page.locator('#cards-grid .activity-card').first()).toBeVisible();
   });
 
@@ -60,7 +60,7 @@ test.describe('recherche', () => {
   test('un mot-clé réduit la liste', async ({ page }) => {
     await page.goto('/recherche');
     const total = await cartes(page).count();
-    await page.goto('/recherche?q=karting');
+    await page.goto('/recherche?q=kayak');
     const n = await cartes(page).count();
     expect(n).toBeGreaterThan(0);
     expect(n).toBeLessThan(total);
@@ -108,9 +108,9 @@ test.describe('recherche', () => {
 
   test('une nouvelle recherche efface les filtres précédents', async ({ page }) => {
     await page.goto('/recherche?cadre=en+plein+air&q=parc');
-    await page.locator('#search-input').fill('karting');
+    await page.locator('#search-input').fill('kayak');
     await page.locator('#recherche-principale button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/recherche\?q=karting$/);
+    await expect(page).toHaveURL(/\/recherche\?q=kayak$/);
   });
 
   test('« zoo » trouve les parcs animaliers', async ({ page }) => {

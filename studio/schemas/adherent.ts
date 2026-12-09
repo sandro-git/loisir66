@@ -56,7 +56,8 @@ export const adherentType = defineType({
       title: 'Étiquette affichée (facultatif)',
       type: 'string',
       group: 'essentiel',
-      description: 'Remplace le nom de la branche sur la photo. Ex : Parcs animaliers',
+      description: 'Remplace le nom de la branche sur la photo. 40 caractères maximum pour qu’elle s’affiche en entier. Ex : Parcs animaliers',
+      validation: (Rule) => Rule.max(40).error('40 caractères maximum, sinon l’étiquette est coupée.'),
     }),
     defineField({
       name: 'siteWeb',

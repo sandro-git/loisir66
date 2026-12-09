@@ -18,7 +18,7 @@ const ou = lieu ?? lieuAffiche(a) ?? a.territoires?.[0]?.titre;
 <a href={`/loisirs66/${a.slug}`} data-lat={a.itinerant ? undefined : a.localisation?.lat} data-lng={a.itinerant ? undefined : a.localisation?.lng} class={`group flex flex-col overflow-hidden rounded-3xl border border-trait bg-white shadow-sm transition-shadow hover:shadow-md ${cls}`}>
   <div class="relative aspect-[3/2] overflow-hidden border-b-4 border-corail bg-sable">
     <img src={img} alt="" loading="lazy" decoding="async" width="720" height="480" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-    {categorie && <span class="absolute bottom-4 left-4 max-w-[85%] truncate rounded-full bg-corail px-4 py-1.5 text-xs font-medium text-encre">{categorie}</span>}
+    {categorie && <span class="absolute bottom-4 left-4 right-4 w-fit rounded-2xl bg-corail px-4 py-1.5 text-xs font-medium leading-snug text-encre">{categorie}</span>}
   </div>
   <div class="flex flex-1 flex-col gap-3 p-6">
     <h3 class="text-lg font-semibold leading-snug">{nom}</h3>

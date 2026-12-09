@@ -66,12 +66,19 @@ export const campagneType = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'titre',
+      title: 'Titre de l’e-mail',
+      type: 'string',
+      group: 'email',
+      initialValue: 'Bonne nouvelle, votre code a fonctionné ! 🎉',
+    }),
+    defineField({
       name: 'message',
       title: 'Message',
       type: 'text',
       rows: 8,
       group: 'email',
-      description: 'Texte d’introduction de l’e-mail. Le tableau des offres est ajouté automatiquement en dessous.',
+      description: 'Texte d’introduction (laisser vide pour le texte type « Voici tout ce qui vous attend… »). La liste des offres, classée par rubrique, est ajoutée automatiquement en dessous.',
     }),
     defineField({
       name: 'lienDocument',
@@ -91,8 +98,14 @@ export const campagneType = defineType({
           name: 'offre',
           fields: [
             defineField({ name: 'adherent', title: 'Adhérent', type: 'reference', to: [{ type: 'adherent' }], validation: (Rule) => Rule.required() }),
+            defineField({
+              name: 'rubrique',
+              title: 'Rubrique dans l’e-mail',
+              type: 'string',
+              options: { list: ['Parcs animaliers et découverte', 'Loisirs indoor', 'Activités nautiques', 'Aventure et pleine nature', 'Découverte et patrimoine', 'Bien-être et équitation'] },
+            }),
             defineField({ name: 'tarifPublic', title: 'Tarif public', type: 'string', description: 'Ex : 15 € / personne' }),
-            defineField({ name: 'tarifPromo', title: 'Tarif promotionnel', type: 'string', description: 'Ex : 12 € / personne' }),
+            defineField({ name: 'tarifPromo', title: 'Avantage', type: 'string', description: 'Ex : -10 % · 2 € de réduction / personne · 12 € / personne' }),
             defineField({ name: 'conditions', title: 'Conditions', type: 'text', rows: 3 }),
             defineField({ name: 'debut', title: 'Valable à partir du', type: 'date' }),
             defineField({ name: 'fin', title: 'Valable jusqu’au', type: 'date' }),
