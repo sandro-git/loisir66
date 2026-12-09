@@ -1,0 +1,75 @@
+---
+// Encart « Zoom sur » de l'accueil (maquette « Zoom sur le calendrier de l'Avent » du 26/11/2026).
+// Horizontal sur ordinateur, empilé sur mobile. Le calendrier est une illustration décorative.
+import '@fontsource/caveat/latin-400.css';
+import { toHTML } from '@portabletext/to-html';
+import Icone from './Icone.astro';
+import { urlForImage } from '../lib/sanity.js';
+interface Props { zoom: any; instagram?: string | null; }
+const { zoom, instagram } = Astro.props;
+const lien = zoom.boutonUrl || instagram;
+const texte = zoom.texte?.length ? toHTML(zoom.texte) : '';
+const photo = zoom.illustration === 'photo' && zoom.photo?.asset
+  ? urlForImage(zoom.photo)?.width(560).height(520).fit('crop').auto('format').url() : null;
+const cadeau = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 15h22v14H5zM3 9h26v6H3zM16 9v20"/><path d="M16 9C7 10 7 1 12 3c3 1 4 6 4 6Zm0 0c9 1 9-8 4-6-3 1-4 6-4 6Z"/></svg>';
+const cases = [
+  { t: '01', c: 'bg-[#eaf3f6] text-bleu' }, { t: '02', c: 'bg-[#fff0ec] text-corail' }, { t: '03', c: 'bg-[#eaf3f6] text-bleu' },
+  { svg: true, c: 'bg-corail text-white' }, { t: '05', c: 'bg-[#fff0ec] text-corail' }, { svg: true, c: 'bg-bleu text-white' },
+];
+---
+<section id="zoom" class="mx-auto max-w-6xl px-6 pt-16 sm:px-8" aria-labelledby="zoom-titre">
+  <div class="zoom grid items-center overflow-hidden rounded-[1.5rem] bg-[#fff0ec] px-6 py-6 text-[#183e56] sm:px-8 md:gap-5 md:px-8 lg:gap-8 lg:px-9 lg:py-8">
+    <div>
+      <h2 id="zoom-titre" class="text-[29px] font-semibold leading-tight tracking-tight lg:text-[30px]">Zoom sur <span class="inline-block -rotate-[15deg] text-[32px] text-corail" aria-hidden="true">′′′</span></h2>
+      {zoom.intro && <p class="mt-2 max-w-60 text-[13px] leading-relaxed lg:text-sm">{zoom.intro}</p>}
+    </div>
+
+    <div class="relative my-5 flex h-[220px] items-center justify-center md:my-0" aria-hidden={photo ? undefined : 'true'}>
+      {photo ? (
+        <img src={photo} alt={zoom.photo.alt ?? ''} width="560" height="520" loading="lazy" class="h-full w-auto max-w-full -rotate-3 rounded-2xl object-cover shadow-[0_9px_0_#edcfc4]" />
+      ) : (
+        <>
+          <span class="absolute right-6 top-2 text-[27px] text-corail md:-right-1">✧</span>
+          <div class="w-[208px] -rotate-[5deg] rounded-[15px] border border-[#ecd7cf] bg-white p-3.5 shadow-[0_9px_0_#edcfc4] md:w-[180px] lg:w-[222px]">
+            <div class="mb-3 flex items-center justify-between">
+              <span class="text-[10px] font-semibold tracking-[1.8px] text-bleu">DÉCEMBRE</span>
+              <span class="font-['Caveat'] text-[21px] text-corail">Des surprises !</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              {cases.map((k) => (
+                <div class={`flex h-[58px] items-center justify-center rounded-[9px] text-[23px] font-semibold md:h-[50px] lg:h-[63px] ${k.c}`}>
+                  {k.svg ? <span class="h-8 w-8" set:html={cadeau} /> : k.t}
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+
+    <div>
+      {zoom.surtitre && <p class="mb-2 text-[10px] font-semibold uppercase tracking-[1.7px] text-bleu">{zoom.surtitre}</p>}
+      <h3 class="whitespace-pre-line text-2xl font-semibold leading-tight tracking-tight md:text-[21px] lg:text-2xl">{zoom.titre}</h3>
+      {texte && <div class="zoom-texte mt-3 text-[13px] leading-[1.75] text-encre" set:html={texte} />}
+      {zoom.signature && <p class="mb-5 mt-3.5 font-['Caveat'] text-[27px] leading-tight text-bleu lg:text-[26px]">{zoom.signature}</p>}
+      {lien && (
+        <a href={lien} target="_blank" rel="noopener noreferrer"
+          class="inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-xl bg-corail px-4 py-3 text-[13px] font-semibold text-encre hover:bg-[#d56755] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-bleu md:w-auto">
+          <Icone nom="instagram" class="h-[19px] w-[19px]" />
+          <span>{zoom.boutonLibelle || 'Découvrir sur Instagram'}</span>
+          <span class="text-xl leading-none" aria-hidden="true">→</span>
+          <span class="sr-only">(nouvel onglet)</span>
+        </a>
+      )}
+      {zoom.compte && <p class="mt-2.5 text-center text-[10px] text-gris md:text-left">{zoom.compte}</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Mobile : empilé ; dès 768 px : trois colonnes comme la maquette desktop. */
+  @media (min-width: 768px) { .zoom { grid-template-columns: 140px 190px 1fr; } }
+  @media (min-width: 1024px) { .zoom { grid-template-columns: 180px 255px 1fr; } }
+  .zoom-texte :global(p + p) { margin-top: 0.6rem; }
+  .zoom-texte :global(strong) { font-weight: 600; }
+</style>

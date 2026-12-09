@@ -61,7 +61,10 @@ test.describe('formulaire codes promo (/api/promo)', () => {
   test('un code inconnu est refusé (ou service non configuré)', async ({ request }) => {
     const r = await envoyer(request, { code: 'CODE-INEXISTANT-E2E', email: 'a@exemple.fr', consentement: 'oui' });
     expect([404, 503]).toContain(r.status());
-    expect((await r.json()).ok).toBe(false);
+    const corps = await r.json();
+    expect(corps.ok).toBe(false);
+    // Code inconnu : message « Oups » du modèle de Jessica (pas d'e-mail envoyé).
+    if (r.status() === 404) expect(corps.message).toContain('Oups, ce code ne nous dit rien');
   });
 
   test('le formulaire du pied de page affiche la réponse', async ({ page }) => {

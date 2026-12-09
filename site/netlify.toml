@@ -5,3 +5,23 @@
 [build.environment]
   NODE_VERSION = "22"
   BUN_VERSION = "1.3.10"
+
+# Ancien site Wix (assoprosdesloisirs66.fr) : les QR codes des cartes postales déjà distribuées
+# pointent vers /activités-du-66. Effectif dès que le domaine est branché sur Netlify.
+[[redirects]]
+  from = "/activités-du-66"
+  to = "/recherche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/activit%C3%A9s-du-66"
+  to = "/recherche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/activites-du-66"
+  to = "/recherche"
+  status = 301
+  force = true

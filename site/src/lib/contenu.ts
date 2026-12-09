@@ -389,3 +389,10 @@ export function photoPrincipale(a: { image?: any; branche?: { image?: any } | nu
   if (a.branche?.image?.asset) return a.branche.image;
   return null;
 }
+
+/** Encart « Zoom sur » de l'accueil : affiché s'il est activé, a un titre et que sa date de fin (heure du serveur) n'est pas atteinte. */
+export function zoomActif(z: any, maintenant: Date = new Date()): boolean {
+  if (!z?.actif || !z.titre?.trim() || !z.fin) return false;
+  const fin = new Date(z.fin);
+  return !Number.isNaN(fin.getTime()) && maintenant < fin;
+}

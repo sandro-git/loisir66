@@ -34,6 +34,10 @@
   }
   .defilant::-webkit-scrollbar { display: none; }
   .defilant > * { @apply snap-start shrink-0; }
+  /* Raccourcis de l'accueil : fondu sur le bord droit tant que la rangée défile (mobile). */
+  @media (max-width: 639px) {
+    .raccourcis { mask-image: linear-gradient(to right, #000 85%, transparent); }
+  }
 
   .pastille { @apply inline-flex items-center rounded-full border border-trait bg-white px-5 py-2.5 text-sm text-encre; }
 

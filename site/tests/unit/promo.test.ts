@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMAIL_VALIDE, aujourdhuiParis, construireEmail, normaliserCode, offreValable, type Campagne } from '../../src/lib/promo';
+import { EMAIL_VALIDE, aujourdhuiParis, construireEmail, grouperOffres, normaliserCode, offreValable, type Campagne } from '../../src/lib/promo';
 
 describe('normaliserCode', () => {
   it('ignore espaces et casse', () => {
@@ -17,6 +17,19 @@ describe('dates', () => {
     expect(offreValable({ debut: '2026-06-01', fin: '2026-08-31' }, '2026-07-01')).toBe(true);
     expect(offreValable({ fin: '2026-06-30' }, '2026-07-01')).toBe(false);
     expect(offreValable({ debut: '2026-07-02' }, '2026-07-01')).toBe(false);
+  });
+});
+
+describe('grouperOffres', () => {
+  it('classe les offres par rubrique, dans l’ordre du modèle, les autres à la fin', () => {
+    const g = grouperOffres([
+      { rubrique: 'Activités nautiques', adherent: { nom: 'A' } },
+      {  adherent: { nom: 'B' } },
+      { rubrique: 'Loisirs indoor', adherent: { nom: 'C' } },
+      { rubrique: 'Activités nautiques', adherent: { nom: 'D' } },
+    ]);
+    expect(g.map((x) => x.rubrique)).toEqual(['Loisirs indoor', 'Activités nautiques', 'Autres avantages']);
+    expect(g[1].offres.map((o) => o.adherent?.nom)).toEqual(['A', 'D']);
   });
 });
 
@@ -42,8 +55,8 @@ describe('construireEmail', () => {
     expect(e.html).toContain('12 €');
     expect(e.html).toContain('https://exemple.fr/offres.pdf');
     expect(e.html).not.toContain('Offre expirée');
-    expect(e.texte).toContain('• VR Café · Canet');
-    expect(e.texte).toContain('12 € au lieu de 15 €');
+    expect(e.texte).toContain('• VR Café : 12 € au lieu de 15 €');
+    expect(e.html).toContain('Bonne nouvelle, votre code a fonctionné');
   });
   it('échappe le contenu saisi', () => {
     expect(e.html).not.toContain('<script>');

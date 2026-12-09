@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { createClient } from '@sanity/client';
-import { CAMPAGNE_PAR_CODE_QUERY, EMAIL_VALIDE, aujourdhuiParis, construireEmail, normaliserCode } from '../../lib/promo';
+import { CAMPAGNE_PAR_CODE_QUERY, EMAIL_VALIDE, MESSAGE_CODE_INCONNU, aujourdhuiParis, construireEmail, normaliserCode } from '../../lib/promo';
+import { nomLisible } from '../../lib/contenu';
 
 export const prerender = false;
 
@@ -44,15 +45,21 @@ export const POST: APIRoute = async ({ request, url }) => {
 
   const aujourdhui = aujourdhuiParis();
   let campagne: any;
+  let reseaux: any;
   try {
-    campagne = await sanity.fetch(CAMPAGNE_PAR_CODE_QUERY, { code, aujourdhui });
+    ({ campagne, reseaux } = await sanity.fetch(
+      `{ "campagne": ${CAMPAGNE_PAR_CODE_QUERY}, "reseaux": *[_id == "accueil"][0]{ instagram, linkedin } }`,
+      { code, aujourdhui },
+    ));
   } catch (e) {
     console.error('[promo] lecture Sanity impossible', e);
     return json(503, { ok: false, message: 'Le service est momentanément indisponible. Merci de réessayer plus tard.' });
   }
-  if (!campagne) return json(404, { ok: false, message: 'Ce code n’est pas reconnu ou la campagne est terminée.' });
+  if (!campagne) return json(404, { ok: false, message: MESSAGE_CODE_INCONNU });
 
-  const { sujet, html, texte } = construireEmail(campagne, { siteUrl: url.origin, aujourdhui });
+  const { sujet, html, texte } = construireEmail(campagne, {
+    siteUrl: url.origin, aujourdhui, nom: nomLisible, instagram: reseaux?.instagram, linkedin: reseaux?.linkedin,
+  });
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': cleBrevo, 'Content-Type': 'application/json', Accept: 'application/json' },
