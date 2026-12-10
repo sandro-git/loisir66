@@ -297,3 +297,27 @@ test.describe('domaines', () => {
     expect(r!.status()).toBe(200);
   });
 });
+
+// ——————————————————————————————— Robots d'aspiration (incident quota Sanity du 09-10/12/2026)
+
+test.describe('robots', () => {
+  const GPTBOT = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.4; +https://openai.com/gptbot)';
+  const GOOGLEBOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+
+  test('GPTBot est refusé (403) sans interroger le site', async ({ request }) => {
+    const r = await request.get('/recherche?univers=sport-aventure', { headers: { 'User-Agent': GPTBOT }, maxRedirects: 0 });
+    expect(r.status()).toBe(403);
+  });
+
+  test('Google voit la liste complète mais pas les combinaisons de filtres', async ({ request }) => {
+    expect((await request.get('/recherche', { headers: { 'User-Agent': GOOGLEBOT } })).status()).toBe(200);
+    expect((await request.get('/recherche?univers=sport-aventure', { headers: { 'User-Agent': GOOGLEBOT }, maxRedirects: 0 })).status()).toBe(403);
+  });
+
+  test('robots.txt interdit les robots d’IA et les filtres', async ({ request, baseURL }) => {
+    test.skip(/--.*\.netlify\.app/.test(baseURL ?? ''), 'preview : tout est interdit');
+    const txt = await (await request.get('/robots.txt')).text();
+    expect(txt).toContain('User-agent: GPTBot');
+    expect(txt).toContain('Disallow: /recherche?');
+  });
+});
