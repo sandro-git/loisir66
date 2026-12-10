@@ -38,7 +38,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     projectId: env.PUBLIC_SANITY_PROJECT_ID,
     dataset: env.PUBLIC_SANITY_DATASET ?? 'production',
     apiVersion: env.PUBLIC_SANITY_API_VERSION ?? '2024-01-01',
-    useCdn: false,
+    useCdn: true, // CDN Sanity : quota séparé, les campagnes changent rarement
     token,
     perspective: 'published',
   });
