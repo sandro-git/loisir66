@@ -1,6 +1,10 @@
 [build]
   command = "bun run build"
   publish = "dist"
+  # Ne reconstruit le site que si le code du site change (dossier site/, hors tests) :
+  # un push qui ne touche que le Studio Sanity (studio/) ou les tests ne coûte aucun crédit Netlify.
+  # (Netlify saute la construction quand cette commande renvoie 0, c.-à-d. « aucune différence ».)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)tests'"
 
 [build.environment]
   NODE_VERSION = "22"
